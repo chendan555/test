@@ -65,19 +65,12 @@ interface LogItem {
   message: string
 }
 
-interface DeployChild {
+/** 与后端 TreeNode 保持一致的递归结构 */
+interface TreeNode {
   name: string
-  x: number
-  y: number
-}
-
-interface DeployGroup {
-  name: string
-  children: DeployChild[]
-}
-
-interface SideDeployment {
-  children: DeployGroup[]
+  children?: TreeNode[]
+  x?: number
+  y?: number
 }
 
 interface SideData {
@@ -85,8 +78,8 @@ interface SideData {
 }
 
 interface Deployment {
-  red: SideDeployment
-  blue: SideDeployment
+  red: TreeNode
+  blue: TreeNode
 }
 
 interface StatsData {
@@ -102,7 +95,7 @@ const selectedInstance = ref('001')
 const statsData = ref<StatsData | null>(null)
 const logs = ref<LogItem[]>([])
 
-const { isConnected, lastMessage, connect, disconnect } = useWebSocket<StatsData | LogItem>('ws://localhost:8082/ws/evaluation')
+const { isConnected, lastMessage, connect, disconnect, unsubscribe } = useWebSocket<StatsData | LogItem>('ws://localhost:8082/ws/evaluation')
 
 watch(lastMessage, (msg) => {
   if (msg?.type === 'stats') {
@@ -114,6 +107,7 @@ watch(lastMessage, (msg) => {
 })
 
 const handleInstanceChange = (instanceId: string) => {
+  unsubscribe() // 先通知服务器取消旧订阅
   disconnect()
   connect(instanceId)
 }
@@ -121,32 +115,25 @@ const handleInstanceChange = (instanceId: string) => {
 // 初始连接
 connect(selectedInstance.value)
 
+/** 递归转换后端 TreeNode 为前端树节点格式（与 EquipTree 组件约定一致） */
+const mapTreeNode = (node: TreeNode): Record<string, unknown> => ({
+  name: node.name,
+  expanded: true,
+  x: node.x,
+  y: node.y,
+  children: node.children?.map(mapTreeNode) ?? []
+})
+
 const redTree = computed(() => {
   const deployment = statsData.value?.deployment?.red
   if (!deployment) return []
-  return deployment.children.map((group) => ({
-    name: group.name,
-    expanded: true,
-    children: group.children.map((child) => ({
-      name: child.name,
-      x: child.x,
-      y: child.y
-    }))
-  }))
+  return deployment.children?.map(mapTreeNode) ?? []
 })
 
 const blueTree = computed(() => {
   const deployment = statsData.value?.deployment?.blue
   if (!deployment) return []
-  return deployment.children.map((group) => ({
-    name: group.name,
-    expanded: true,
-    children: group.children.map((child) => ({
-      name: child.name,
-      x: child.x,
-      y: child.y
-    }))
-  }))
+  return deployment.children?.map(mapTreeNode) ?? []
 })
 </script>
 
