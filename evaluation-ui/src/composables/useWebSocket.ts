@@ -1,8 +1,13 @@
 import { ref, onUnmounted } from 'vue'
 
-export function useWebSocket(url: string) {
+export interface WebSocketMessage<T = unknown> {
+  type: string
+  data: T
+}
+
+export function useWebSocket<T = unknown>(url: string) {
   const isConnected = ref(false)
-  const lastMessage = ref<any>(null)
+  const lastMessage = ref<WebSocketMessage<T> | null>(null)
   let ws: WebSocket | null = null
 
   const connect = (instanceId: string) => {

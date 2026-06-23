@@ -42,17 +42,73 @@ import TrajectoryChart from '../components/TrajectoryChart.vue'
 import LogList from '../components/LogList.vue'
 import { useWebSocket } from '../composables/useWebSocket'
 
-const selectedInstance = ref('001')
-const statsData = ref<any>(null)
-const logs = ref<any[]>([])
+// --- 接口定义 ---
 
-const { isConnected, lastMessage, connect, disconnect } = useWebSocket('ws://localhost:8082/ws/evaluation')
+interface AmmoType {
+  type: string
+  fire: number
+  hit: number
+  hitRate: number
+}
+
+interface TrajectoryPoint {
+  equipId: string
+  side: string
+  time: string
+  x: number
+  y: number
+}
+
+interface LogItem {
+  time: string
+  action: string
+  message: string
+}
+
+interface DeployChild {
+  name: string
+  x: number
+  y: number
+}
+
+interface DeployGroup {
+  name: string
+  children: DeployChild[]
+}
+
+interface SideDeployment {
+  children: DeployGroup[]
+}
+
+interface SideData {
+  ammoTypes: AmmoType[]
+}
+
+interface Deployment {
+  red: SideDeployment
+  blue: SideDeployment
+}
+
+interface StatsData {
+  red: SideData
+  blue: SideData
+  trajectory: TrajectoryPoint[]
+  deployment: Deployment
+}
+
+// --- 响应式状态 ---
+
+const selectedInstance = ref('001')
+const statsData = ref<StatsData | null>(null)
+const logs = ref<LogItem[]>([])
+
+const { isConnected, lastMessage, connect, disconnect } = useWebSocket<StatsData | LogItem>('ws://localhost:8082/ws/evaluation')
 
 watch(lastMessage, (msg) => {
   if (msg?.type === 'stats') {
-    statsData.value = msg.data
+    statsData.value = msg.data as StatsData
   } else if (msg?.type === 'log') {
-    logs.value.unshift(msg.data)
+    logs.value.unshift(msg.data as LogItem)
     if (logs.value.length > 100) logs.value.pop()
   }
 })
@@ -68,10 +124,10 @@ connect(selectedInstance.value)
 const redTree = computed(() => {
   const deployment = statsData.value?.deployment?.red
   if (!deployment) return []
-  return deployment.children.map((group: any) => ({
+  return deployment.children.map((group) => ({
     name: group.name,
     expanded: true,
-    children: group.children.map((child: any) => ({
+    children: group.children.map((child) => ({
       name: child.name,
       x: child.x,
       y: child.y
@@ -82,10 +138,10 @@ const redTree = computed(() => {
 const blueTree = computed(() => {
   const deployment = statsData.value?.deployment?.blue
   if (!deployment) return []
-  return deployment.children.map((group: any) => ({
+  return deployment.children.map((group) => ({
     name: group.name,
     expanded: true,
-    children: group.children.map((child: any) => ({
+    children: group.children.map((child) => ({
       name: child.name,
       x: child.x,
       y: child.y
