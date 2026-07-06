@@ -14,31 +14,28 @@
       </div>
     </div>
 
-    <!-- 弹药统计 -->
+    <!-- 弹药统计（WebSocket 推送） -->
     <div class="stats-row">
       <AmmoCards side="red" :ammoTypes="statsData?.red?.ammoTypes || []" />
       <AmmoCards side="blue" :ammoTypes="statsData?.blue?.ammoTypes || []" />
     </div>
 
-    <!-- 装备部署树 -->
+    <!-- 装备部署树（REST 接口获取） -->
     <div class="tree-row">
       <EquipTree side="red" :tree="redTree" />
       <EquipTree side="blue" :tree="blueTree" />
     </div>
 
-    <!-- 轨迹图 -->
-    <TrajectoryChart :trajectory="statsData?.trajectory || []" />
-
-    <!-- 日志列表 -->
+    <!-- 日志列表（WebSocket 推送） -->
     <LogList :logs="logs" @clear="logs = []" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
+import axios from 'axios'
 import AmmoCards from '../components/AmmoCards.vue'
 import EquipTree from '../components/EquipTree.vue'
-import TrajectoryChart from '../components/TrajectoryChart.vue'
 import LogList from '../components/LogList.vue'
 import { useWebSocket } from '../composables/useWebSocket'
 
@@ -51,21 +48,12 @@ interface AmmoType {
   hitRate: number
 }
 
-interface TrajectoryPoint {
-  equipId: string
-  side: string
-  time: string
-  x: number
-  y: number
-}
-
 interface LogItem {
   time: string
   action: string
   message: string
 }
 
-/** 与后端 TreeNode 保持一致的递归结构 */
 interface TreeNode {
   name: string
   children?: TreeNode[]
@@ -73,30 +61,33 @@ interface TreeNode {
   y?: number
 }
 
-interface SideData {
-  ammoTypes: AmmoType[]
-}
-
-interface Deployment {
+interface DeploymentData {
   red: TreeNode
   blue: TreeNode
 }
 
 interface StatsData {
-  red: SideData
-  blue: SideData
-  trajectory: TrajectoryPoint[]
-  deployment: Deployment
+  red: { ammoTypes: AmmoType[] }
+  blue: { ammoTypes: AmmoType[] }
 }
+
+// --- 常量 ---
+
+const API_BASE = 'http://localhost:8082/api/evaluation'
+const WS_URL = 'ws://localhost:8082/ws/evaluation'
 
 // --- 响应式状态 ---
 
 const selectedInstance = ref('001')
+const deploymentData = ref<DeploymentData | null>(null)
 const statsData = ref<StatsData | null>(null)
 const logs = ref<LogItem[]>([])
 
-const { isConnected, lastMessage, connect, disconnect, unsubscribe } = useWebSocket<StatsData | LogItem>('ws://localhost:8082/ws/evaluation')
+// --- WebSocket ---
 
+const { isConnected, lastMessage, connect, disconnect, unsubscribe } = useWebSocket<StatsData | LogItem>(WS_URL)
+
+// 监听 WebSocket 消息（弹药数据、日志）
 watch(lastMessage, (msg) => {
   if (msg?.type === 'stats') {
     statsData.value = msg.data as StatsData
@@ -106,16 +97,44 @@ watch(lastMessage, (msg) => {
   }
 })
 
+// --- 获取部署数据（REST） ---
+
+const fetchDeployment = async (instanceId: string) => {
+  try {
+    const res = await axios.get(`${API_BASE}/deployment`, {
+      params: { instanceId }
+    })
+    if (res.data.success) {
+      deploymentData.value = res.data.data
+    }
+  } catch (err) {
+    console.error('获取部署数据失败:', err)
+  }
+}
+
+// --- 切换实例 ---
+
 const handleInstanceChange = (instanceId: string) => {
-  unsubscribe() // 先通知服务器取消旧订阅
+  // 重新获取部署数据
+  fetchDeployment(instanceId)
+
+  // 重新连接 WebSocket
+  unsubscribe()
   disconnect()
+  statsData.value = null
+  logs.value = []
   connect(instanceId)
 }
 
-// 初始连接
-connect(selectedInstance.value)
+// --- 初始加载 ---
 
-/** 递归转换后端 TreeNode 为前端树节点格式（与 EquipTree 组件约定一致） */
+onMounted(() => {
+  fetchDeployment(selectedInstance.value)
+  connect(selectedInstance.value)
+})
+
+// --- 递归转换树节点 ---
+
 const mapTreeNode = (node: TreeNode): Record<string, unknown> => ({
   name: node.name,
   expanded: true,
@@ -125,13 +144,13 @@ const mapTreeNode = (node: TreeNode): Record<string, unknown> => ({
 })
 
 const redTree = computed(() => {
-  const deployment = statsData.value?.deployment?.red
+  const deployment = deploymentData.value?.red
   if (!deployment) return []
   return deployment.children?.map(mapTreeNode) ?? []
 })
 
 const blueTree = computed(() => {
-  const deployment = statsData.value?.deployment?.blue
+  const deployment = deploymentData.value?.blue
   if (!deployment) return []
   return deployment.children?.map(mapTreeNode) ?? []
 })

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>视觉风格方案</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif; background: #f5f6fa; min-height: 100vh; padding: 24px; }
+h1 { font-size: 22px; color: #1a1a2e; margin-bottom: 6px; }
+.sub { font-size: 13px; color: #8b8fa3; margin-bottom: 24px; }
+
+.card { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.06); margin-bottom: 24px; overflow: hidden; }
+.card-hd { padding: 16px 20px; font-weight: 600; font-size: 15px; color: #1a1a2e; border-bottom: 1px solid #f0f1f5; }
+.card-bd { padding: 20px; }
+
+/* 方案 A：暗色工具风 */
+.theme-a { background: #1e1e2e; border-radius: 10px; overflow: hidden; height: 320px; display: flex; color: #cdd6f4; }
+.theme-a .side { width: 200px; background: #181825; border-right: 1px solid #313244; padding: 12px 0; }
+.theme-a .side .sh { padding: 8px 16px; font-size: 12px; color: #6c7086; text-transform: uppercase; letter-spacing: .5px; }
+.theme-a .side .si { padding: 7px 16px; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+.theme-a .side .si:hover { background: #313244; }
+.theme-a .side .si.on { background: #313244; color: #89b4fa; border-left: 2px solid #89b4fa; }
+.theme-a .mid { flex: 1; display: flex; align-items: center; justify-content: center; background: #1e1e2e; }
+.theme-a .chat { width: 260px; background: #181825; border-left: 1px solid #313244; display: flex; flex-direction: column; }
+.theme-a .chat .ch { padding: 12px 16px; font-size: 13px; font-weight: 600; border-bottom: 1px solid #313244; }
+.theme-a .chat .cb { flex: 1; padding: 12px; }
+.theme-a .chat .cb .m { background: #313244; border-radius: 8px; padding: 8px 12px; font-size: 12px; margin-bottom: 8px; color: #bac2de; }
+.theme-a .chat .cb .m.user { background: #89b4fa; color: #1e1e2e; margin-left: 20px; }
+.theme-a .chat .ci { padding: 10px 12px; border-top: 1px solid #313244; display: flex; gap: 6px; }
+.theme-a .chat .ci input { flex:1; background: #313244; border: none; border-radius: 6px; padding: 7px 10px; font-size: 12px; color: #cdd6f4; }
+
+.tag-a { display: inline-block; background: #89b4fa; color: #1e1e2e; font-size: 11px; padding: 2px 8px; border-radius: 4px; margin-right: 6px; }
+
+/* 方案 B：极简白 */
+.theme-b { background: #fff; border-radius: 10px; overflow: hidden; height: 320px; display: flex; border: 1px solid #e8e8ec; }
+.theme-b .side { width: 200px; border-right: 1px solid #f0f1f5; padding: 12px 0; }
+.theme-b .side .sh { padding: 8px 16px; font-size: 11px; color: #b0b3c1; font-weight: 500; }
+.theme-b .side .si { padding: 6px 16px; font-size: 12px; color: #4a4d5c; cursor: pointer; }
+.theme-b .side .si:hover { background: #f7f8fa; }
+.theme-b .side .si.on { color: #1a73e8; background: #f0f6ff; font-weight: 500; }
+.theme-b .mid { flex: 1; display: flex; align-items: center; justify-content: center; background: #fafbfc; }
+.theme-b .chat { width: 260px; border-left: 1px solid #f0f1f5; display: flex; flex-direction: column; }
+.theme-b .chat .ch { padding: 12px 16px; font-size: 13px; font-weight: 500; color: #1a1a2e; border-bottom: 1px solid #f0f1f5; }
+.theme-b .chat .cb { flex: 1; padding: 12px; }
+.theme-b .chat .cb .m { background: #f5f6fa; border-radius: 8px; padding: 8px 12px; font-size: 12px; margin-bottom: 8px; color: #4a4d5c; }
+.theme-b .chat .cb .m.user { background: #1a73e8; color: #fff; margin-left: 20px; }
+.theme-b .chat .ci { padding: 10px 12px; border-top: 1px solid #f0f1f5; display: flex; gap: 6px; }
+.theme-b .chat .ci input { flex:1; border: 1px solid #e8e8ec; border-radius: 6px; padding: 7px 10px; font-size: 12px; }
+
+.tag-b { display: inline-block; background: #f0f6ff; color: #1a73e8; font-size: 11px; padding: 2px 8px; border-radius: 4px; margin-right: 6px; }
+
+/* 方案 C：数据仪表盘风 */
+.theme-c { background: #0f172a; border-radius: 10px; overflow: hidden; height: 320px; display: flex; color: #e2e8f0; }
+.theme-c .side { width: 200px; background: #1e293b; border-right: 1px solid #334155; padding: 12px 0; }
+.theme-c .side .sh { padding: 8px 16px; font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: .5px; }
+.theme-c .side .si { padding: 7px 16px; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+.theme-c .side .si:hover { background: #334155; }
+.theme-c .side .si.on { background: #334155; color: #38bdf8; }
+.theme-c .mid { flex: 1; display: flex; align-items: center; justify-content: center; }
+.theme-c .chat { width: 260px; background: #1e293b; border-left: 1px solid #334155; display: flex; flex-direction: column; }
+.theme-c .chat .ch { padding: 12px 16px; font-size: 13px; font-weight: 600; border-bottom: 1px solid #334155; }
+.theme-c .chat .cb { flex: 1; padding: 12px; }
+.theme-c .chat .cb .m { background: #334155; border-radius: 8px; padding: 8px 12px; font-size: 12px; margin-bottom: 8px; color: #cbd5e1; }
+.theme-c .chat .cb .m.user { background: #0ea5e9; color: #fff; margin-left: 20px; }
+.theme-c .chat .ci { padding: 10px 12px; border-top: 1px solid #334155; display: flex; gap: 6px; }
+.theme-c .chat .ci input { flex:1; background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 7px 10px; font-size: 12px; color: #e2e8f0; }
+
+.tag-c { display: inline-block; background: #0ea5e9; color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 4px; margin-right: 6px; }
+
+/* 选择按钮 */
+.opts { display: flex; gap: 12px; margin-top: 16px; }
+.opts button { flex: 1; padding: 12px; border: 2px solid #e8e8ec; border-radius: 8px; background: #fff; font-size: 14px; font-weight: 500; cursor: pointer; transition: .15s; color: #4a4d5c; }
+.opts button:hover { border-color: #1a73e8; color: #1a73e8; }
+.opts button.sel { border-color: #1a73e8; background: #f0f6ff; color: #1a73e8; }
+</style>
+</head>
+<body>
+
+<h1>视觉风格方案</h1>
+<p class="sub">选择一个方向，我会基于它优化最终原型</p>
+
+<!-- 方案 A -->
+<div class="card">
+  <div class="card-hd"><span class="tag-a">A</span> 暗色工具风 — 类似 VS Code / 终端风格</div>
+  <div class="card-bd">
+    <div class="theme-a">
+      <div class="side">
+        <div class="sh">指标体系</div>
+        <div class="si on">▶ 正确性指标</div>
+        <div class="si">▶ 代码质量</div>
+        <div class="si">▶ 效率指标</div>
+      </div>
+      <div class="mid"><div style="text-align:center;color:#6c7086;font-size:13px;">📊 ECharts 树形图</div></div>
+      <div class="chat">
+        <div class="ch">💬 助手</div>
+        <div class="cb">
+          <div class="m">已推荐 7 个代码生成指标</div>
+          <div class="m user">帮我解释 Pass@k</div>
+          <div class="m">Pass@k 表示生成 k 个样本中至少有一个通过测试的概率...</div>
+        </div>
+        <div class="ci"><input placeholder="输入..."></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 方案 B -->
+<div class="card">
+  <div class="card-hd"><span class="tag-b">B</span> 极简白 — 类似 Notion / Linear 风格</div>
+  <div class="card-bd">
+    <div class="theme-b">
+      <div class="side">
+        <div class="sh">指标体系</div>
+        <div class="si on">正确性指标</div>
+        <div class="si">代码质量</div>
+        <div class="si">效率指标</div>
+      </div>
+      <div class="mid"><div style="text-align:center;color:#b0b3c1;font-size:13px;">📊 ECharts 树形图</div></div>
+      <div class="chat">
+        <div class="ch">助手</div>
+        <div class="cb">
+          <div class="m">已推荐 7 个代码生成指标</div>
+          <div class="m user">帮我解释 Pass@k</div>
+          <div class="m">Pass@k 表示生成 k 个样本中至少有一个通过测试的概率...</div>
+        </div>
+        <div class="ci"><input placeholder="输入..."></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 方案 C -->
+<div class="card">
+  <div class="card-hd"><span class="tag-c">C</span> 数据仪表盘风 — 类似 Grafana / Datadog 风格</div>
+  <div class="card-bd">
+    <div class="theme-c">
+      <div class="side">
+        <div class="sh">指标体系</div>
+        <div class="si on">▶ 正确性指标</div>
+        <div class="si">▶ 代码质量</div>
+        <div class="si">▶ 效率指标</div>
+      </div>
+      <div class="mid"><div style="text-align:center;color:#64748b;font-size:13px;">📊 ECharts 树形图</div></div>
+      <div class="chat">
+        <div class="ch">助手</div>
+        <div class="cb">
+          <div class="m">已推荐 7 个代码生成指标</div>
+          <div class="m user">帮我解释 Pass@k</div>
+          <div class="m">Pass@k 表示生成 k 个样本中至少有一个通过测试的概率...</div>
+        </div>
+        <div class="ci"><input placeholder="输入..."></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="opts">
+  <button onclick="pick(this,'a')">A — 暗色工具风</button>
+  <button onclick="pick(this,'b')">B — 极简白</button>
+  <button onclick="pick(this,'c')">C — 数据仪表盘风</button>
+</div>
+
+<script>
+function pick(el, v) {
+  document.querySelectorAll('.opts button').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+  // 写入选择到 events
+  fetch('/state/style-choice', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({choice:v})}).catch(()=>{});
+}
+</script>
+</body>
+</html>

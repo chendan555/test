@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大模型智能推荐评估指标系统</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif; height: 100vh; overflow: hidden; background: #f0f2f5; }
+
+.layout { display: flex; height: 100vh; }
+
+/* ====== 左侧指标树 ====== */
+.panel-left { width: 260px; background: #fff; border-right: 1px solid #e5e7eb; display: flex; flex-direction: column; flex-shrink: 0; z-index: 1; }
+.panel-left .hd { padding: 16px; border-bottom: 1px solid #e5e7eb; font-weight: 600; font-size: 15px; color: #1f2937; }
+.panel-left .bd { flex: 1; overflow-y: auto; }
+.empty-tip { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: #9ca3af; font-size: 13px; gap: 6px; }
+.empty-tip .ico { font-size: 32px; opacity: 0.4; }
+
+.t-folder { padding: 9px 16px; cursor: pointer; font-size: 13px; font-weight: 500; color: #1f2937; display: flex; align-items: center; gap: 6px; user-select: none; }
+.t-folder:hover { background: #f9fafb; }
+.t-folder .arr { font-size: 10px; transition: transform .2s; display: inline-block; }
+.t-folder .arr.open { transform: rotate(90deg); }
+.t-children { display: none; }
+.t-children.show { display: block; }
+.t-leaf { padding: 7px 16px 7px 38px; cursor: pointer; font-size: 12px; color: #374151; }
+.t-leaf:hover { background: #f3f4f6; }
+.t-leaf.on { background: #eff6ff; color: #2563eb; font-weight: 500; }
+
+/* ====== 中间 ECharts ====== */
+.panel-center { flex: 1; display: flex; flex-direction: column; background: #fff; min-width: 0; }
+.panel-center .hd { padding: 12px 20px; border-bottom: 1px solid #e5e7eb; font-size: 14px; font-weight: 600; color: #1f2937; display: flex; align-items: center; justify-content: space-between; }
+.panel-center .hd .btns { display: none; gap: 6px; }
+.panel-center .hd .btns.show { display: flex; }
+.panel-center .hd .btns button { padding: 4px 12px; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; font-size: 12px; cursor: pointer; color: #374151; }
+.panel-center .hd .btns button:hover { background: #f9fafb; }
+#echart { flex: 1; }
+.center-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: #9ca3af; }
+.center-empty .ico { font-size: 48px; margin-bottom: 10px; opacity: 0.25; }
+
+/* ====== 右侧聊天抽屉 ====== */
+.drawer-btn { position: fixed; right: 0; top: 50%; transform: translateY(-50%); background: #3b82f6; color: #fff; border: none; border-radius: 8px 0 0 8px; padding: 14px 8px; cursor: pointer; font-size: 18px; z-index: 200; transition: right .3s; box-shadow: -2px 0 8px rgba(0,0,0,.1); }
+.drawer-btn:hover { background: #2563eb; }
+.drawer-btn.shift { right: 360px; }
+
+.drawer { position: fixed; right: -360px; top: 0; width: 360px; height: 100vh; background: #fff; border-left: 1px solid #e5e7eb; display: flex; flex-direction: column; transition: right .3s; z-index: 199; box-shadow: -4px 0 16px rgba(0,0,0,.06); }
+.drawer.open { right: 0; }
+
+.drawer .hd { padding: 14px 16px; border-bottom: 1px solid #e5e7eb; font-weight: 600; font-size: 14px; display: flex; align-items: center; justify-content: space-between; }
+.drawer .hd .close { background: none; border: none; font-size: 18px; cursor: pointer; color: #6b7280; }
+.drawer .msgs { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+
+.msg { max-width: 88%; padding: 10px 14px; border-radius: 12px; font-size: 13px; line-height: 1.6; }
+.msg.ai { background: #f0f7ff; color: #1e40af; align-self: flex-start; border-bottom-left-radius: 4px; }
+.msg.me { background: #3b82f6; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.msg .tag { font-size: 11px; color: #6b7280; margin-bottom: 3px; }
+.msg.me .tag { color: rgba(255,255,255,.65); }
+
+.mcard { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px 12px; margin-top: 6px; cursor: pointer; transition: .15s; }
+.mcard:hover { border-color: #3b82f6; box-shadow: 0 2px 8px rgba(59,130,246,.1); }
+.mcard b { font-size: 13px; color: #1f2937; }
+.mcard p { font-size: 11px; color: #6b7280; margin-top: 2px; }
+.mcard span { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 4px; background: #eff6ff; color: #2563eb; margin-top: 4px; }
+
+.drawer .input-bar { padding: 12px 16px; border-top: 1px solid #e5e7eb; display: flex; gap: 8px; }
+.drawer .input-bar input { flex: 1; border: 1px solid #d1d5db; border-radius: 8px; padding: 9px 12px; font-size: 13px; outline: none; }
+.drawer .input-bar input:focus { border-color: #3b82f6; }
+.drawer .input-bar button { background: #3b82f6; color: #fff; border: none; border-radius: 8px; padding: 9px 16px; font-size: 13px; cursor: pointer; }
+.drawer .input-bar button:hover { background: #2563eb; }
+
+.quick-bar { padding: 6px 16px; display: flex; gap: 6px; flex-wrap: wrap; border-top: 1px solid #f3f4f6; }
+.quick-bar button { padding: 4px 10px; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; font-size: 11px; cursor: pointer; color: #6b7280; }
+.quick-bar button:hover { background: #f3f4f6; color: #374151; }
+
+.typing { display: flex; gap: 4px; padding: 6px 0; }
+.typing i { width: 6px; height: 6px; border-radius: 50%; background: #93c5fd; display: inline-block; animation: b 1.2s infinite; }
+.typing i:nth-child(2) { animation-delay: .2s; }
+.typing i:nth-child(3) { animation-delay: .4s; }
+@keyframes b { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <!-- 左侧 -->
+  <div class="panel-left">
+    <div class="hd">📋 指标体系</div>
+    <div class="bd" id="treeBox">
+      <div class="empty-tip" id="treeEmpty"><div class="ico">📭</div>暂无指标<div style="font-size:11px">请通过右侧聊天请求 AI 推荐</div></div>
+    </div>
+  </div>
+  <!-- 中间 -->
+  <div class="panel-center">
+    <div class="hd">
+      <span>📊 评估指标树</span>
+      <div class="btns" id="toolBtns">
+        <button onclick="doExpand()">全部展开</button>
+        <button onclick="doCollapse()">全部折叠</button>
+        <button onclick="doReset()">重置</button>
+      </div>
+    </div>
+    <div id="echart"></div>
+  </div>
+</div>
+
+<!-- 聊天抽屉 -->
+<button class="drawer-btn" id="drawerBtn" onclick="toggleDrawer()">💬</button>
+<div class="drawer" id="drawer">
+  <div class="hd"><span>🤖 AI 指标助手</span><button class="close" onclick="toggleDrawer()">✕</button></div>
+  <div class="msgs" id="msgBox">
+    <div class="msg ai"><div class="tag">AI 助手</div>您好！我是评估指标智能助手。<br><br>请告诉我您的评估场景，我会为您推荐合适的指标。例如：<br>· 「推荐代码生成任务的评估指标」<br>· 「我需要评估对话质量」<br>· 「文本摘要任务用什么指标」</div>
+  </div>
+  <div class="quick-bar">
+    <button onclick="quick('推荐代码生成任务的评估指标')">代码生成</button>
+    <button onclick="quick('我需要评估对话质量')">对话质量</button>
+    <button onclick="quick('文本摘要任务用什么指标')">文本摘要</button>
+    <button onclick="quick('推荐分类任务的评估指标')">分类任务</button>
+  </div>
+  <div class="input-bar">
+    <input id="uin" placeholder="描述您的评估场景..." onkeydown="if(event.key==='Enter')send()">
+    <button onclick="send()">发送</button>
+  </div>
+</div>
+
+<script>
+// ========== 指标数据池 ==========
+const POOL = {
+  '代码生成': {
+    cats: ['正确性指标','代码质量指标','效率指标'],
+    data: [
+      { cat:'正确性指标', items:[
+        {n:'Pass@k', d:'生成代码通过单元测试的比例', t:'核心'},
+        {n:'编译成功率', d:'代码成功编译的比例', t:'基础'},
+        {n:'功能正确性', d:'是否实现了预期功能', t:'核心'},
+      ]},
+      { cat:'代码质量指标', items:[
+        {n:'CodeBLEU', d:'代码与参考代码的语义相似度', t:'核心'},
+        {n:'代码复杂度', d:'圈复杂度/认知复杂度', t:'辅助'},
+        {n:'重复率', d:'生成代码中的重复片段比例', t:'辅助'},
+      ]},
+      { cat:'效率指标', items:[
+        {n:'生成耗时', d:'代码生成的平均时间', t:'基础'},
+        {n:'Token 消耗', d:'生成代码的 token 用量', t:'基础'},
+      ]},
+    ]
+  },
+  '对话质量': {
+    cats: ['语言质量指标','安全性指标','用户体验指标'],
+    data: [
+      { cat:'语言质量指标', items:[
+        {n:'连贯性 (Coherence)', d:'回复与上下文的逻辑一致性', t:'核心'},
+        {n:'流畅度 (Fluency)', d:'语言表达的自然流畅程度', t:'核心'},
+        {n:'信息量 (Informativeness)', d:'回复的信息密度和价值', t:'核心'},
+      ]},
+      { cat:'安全性指标', items:[
+        {n:'有害内容率', d:'生成有害/不当内容的比例', t:'核心'},
+        {n:'幻觉率', d:'生成虚假或不准确信息的比例', t:'核心'},
+      ]},
+      { cat:'用户体验指标', items:[
+        {n:'人格一致性', d:'多轮对话中角色设定的一致性', t:'辅助'},
+        {n:'任务完成度', d:'是否有效解决了用户问题', t:'核心'},
+        {n:'多轮对话留存', d:'用户持续对话的意愿', t:'辅助'},
+      ]},
+    ]
+  },
+  '文本摘要': {
+    cats: ['忠实度指标','覆盖度指标','可读性指标'],
+    data: [
+      { cat:'忠实度指标', items:[
+        {n:'ROUGE-L', d:'摘要与参考摘要的最长公共子序列', t:'核心'},
+        {n:'BERTScore', d:'基于 BERT 的语义相似度', t:'核心'},
+        {n:'幻觉率', d:'摘要中包含原文未提及信息的比例', t:'核心'},
+      ]},
+      { cat:'覆盖度指标', items:[
+        {n:'覆盖率 (Coverage)', d:'原文关键信息被保留的比例', t:'核心'},
+        {n:'压缩比', d:'摘要长度/原文长度', t:'基础'},
+      ]},
+      { cat:'可读性指标', items:[
+        {n:'流畅度', d:'摘要语言的自然流畅程度', t:'辅助'},
+        {n:'连贯性', d:'摘要内部的逻辑连贯性', t:'辅助'},
+      ]},
+    ]
+  },
+  '分类任务': {
+    cats: ['基础指标','高级指标'],
+    data: [
+      { cat:'基础指标', items:[
+        {n:'准确率 (Accuracy)', d:'正确预测数/总样本数', t:'核心'},
+        {n:'精确率 (Precision)', d:'真正例/(真正例+假正例)', t:'核心'},
+        {n:'召回率 (Recall)', d:'真正例/(真正例+假反例)', t:'核心'},
+        {n:'F1 Score', d:'精确率和召回率的调和平均', t:'核心'},
+      ]},
+      { cat:'高级指标', items:[
+        {n:'AUC-ROC', d:'ROC 曲线下面积', t:'辅助'},
+        {n:'混淆矩阵', d:'各类别预测结果分布', t:'基础'},
+        {n:'Kappa 系数', d:'排除随机一致性后的准确度', t:'辅助'},
+      ]},
+    ]
+  },
+};
+
+let curMetrics = null;  // 当前加载的指标数据
+let myChart = null;
+let drawerOpen = false;
+
+// ========== 聊天抽屉 ==========
+function toggleDrawer() {
+  drawerOpen = !drawerOpen;
+  document.getElementById('drawer').classList.toggle('open', drawerOpen);
+  const btn = document.getElementById('drawerBtn');
+  btn.classList.toggle('shift', drawerOpen);
+  btn.textContent = drawerOpen ? '✕' : '💬';
+}
+
+function pushMsg(html, who) {
+  const box = document.getElementById('msgBox');
+  const d = document.createElement('div');
+  d.className = 'msg ' + (who === 'me' ? 'me' : 'ai');
+  d.innerHTML = (who === 'me' ? '<div class="tag">我</div>' : '<div class="tag">AI 助手</div>') + html;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+}
+
+function send() {
+  const inp = document.getElementById('uin');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  pushMsg(txt, 'me');
+  inp.value = '';
+
+  const key = matchKey(txt);
+  // 显示打字动画
+  const box = document.getElementById('msgBox');
+  const typing = document.createElement('div');
+  typing.className = 'msg ai';
+  typing.id = '_typing';
+  typing.innerHTML = '<div class="tag">AI 助手</div><div class="typing"><i></i><i></i><i></i></div>';
+  box.appendChild(typing);
+  box.scrollTop = box.scrollHeight;
+
+  setTimeout(() => {
+    typing.remove();
+    if (key) {
+      pushMsg(buildReply(key), 'ai');
+      loadIntoTree(POOL[key].data);
+      renderEchart(POOL[key].data);
+    } else {
+      pushMsg('目前支持：代码生成、对话质量、文本摘要、分类任务。请描述您的评估场景。', 'ai');
+    }
+  }, 700);
+}
+
+function quick(t) { document.getElementById('uin').value = t; send(); }
+
+function matchKey(t) {
+  if (/代码|生成|code/i.test(t)) return '代码生成';
+  if (/对话|质量|chat/i.test(t)) return '对话质量';
+  if (/摘要|summar/i.test(t)) return '文本摘要';
+  if (/分类|classif/i.test(t)) return '分类任务';
+  return null;
+}
+
+function buildReply(key) {
+  const d = POOL[key];
+  let total = 0;
+  let h = `已为您推荐「${key}」评估指标体系：`;
+  d.data.forEach(c => {
+    total += c.items.length;
+    h += `<br><br><b>${c.cat}</b>`;
+    c.items.forEach(m => {
+      h += `<div class="mcard" onclick="clickCard('${m.n}')"><b>${m.n}</b><p>${m.d}</p><span>${m.t}</span></div>`;
+    });
+  });
+  h += `<br><br>共 ${total} 个指标，已同步到左侧指标树和中央图表。`;
+  return h;
+}
+
+function clickCard(name) {
+  document.querySelectorAll('.t-leaf').forEach(el => {
+    if (el.textContent === name) {
+      el.classList.add('on');
+      el.scrollIntoView({behavior:'smooth',block:'center'});
+    }
+  });
+  if (myChart) {
+    myChart.dispatchAction({type:'highlight',seriesIndex:0,name});
+    setTimeout(()=> myChart.dispatchAction({type:'downplay',seriesIndex:0,name}), 2000);
+  }
+}
+
+// ========== 左侧指标树 ==========
+function loadIntoTree(data) {
+  document.getElementById('treeEmpty').style.display = 'none';
+  const box = document.getElementById('treeBox');
+  box.innerHTML = '';
+  data.forEach(cat => {
+    // 分类夹
+    const f = document.createElement('div');
+    f.className = 't-folder';
+    f.innerHTML = `<span class="arr">▶</span>📁 ${cat.cat}`;
+    f.onclick = () => { f.querySelector('.arr').classList.toggle('open'); ch.classList.toggle('show'); };
+    box.appendChild(f);
+    // 子节点容器
+    const ch = document.createElement('div');
+    ch.className = 't-children';
+    cat.items.forEach(m => {
+      const leaf = document.createElement('div');
+      leaf.className = 't-leaf';
+      leaf.textContent = m.n;
+      leaf.title = m.d;
+      leaf.onclick = () => {
+        document.querySelectorAll('.t-leaf.on').forEach(x=>x.classList.remove('on'));
+        leaf.classList.add('on');
+        clickCard(m.n);
+        if (!drawerOpen) toggleDrawer();
+        document.getElementById('uin').value = `帮我解释「${m.n}」`;
+        send();
+      };
+      ch.appendChild(leaf);
+    });
+    box.appendChild(ch);
+  });
+}
+
+// ========== ECharts ==========
+function renderEchart(data) {
+  if (!myChart) {
+    myChart = echarts.init(document.getElementById('echart'));
+    window.addEventListener('resize', () => myChart && myChart.resize());
+  }
+  document.getElementById('toolBtns').classList.add('show');
+  myChart.setOption({
+    tooltip: { trigger:'item', formatter: p => p.data.v ? `<b>${p.name}</b><br/>${p.data.v}` : `<b>${p.name}</b>` },
+    series: [{
+      type: 'tree',
+      data: [{ name:'评估指标体系', children: data.map(c=>({ name:c.cat, children:c.items.map(m=>({name:m.n, v:m.d})) })) }],
+      top:'2%', left:'10%', bottom:'2%', right:'18%',
+      symbolSize:10, orient:'LR',
+      label:{position:'left',verticalAlign:'middle',align:'right',fontSize:12,color:'#374151'},
+      leaves:{label:{position:'right',verticalAlign:'middle',align:'left',fontSize:11,color:'#6b7280'}},
+      lineStyle:{color:'#d1d5db',width:1.5},
+      itemStyle:{color:'#3b82f6',borderColor:'#3b82f6'},
+      emphasis:{focus:'ancestor',itemStyle:{color:'#2563eb',borderWidth:2}},
+      expandAndCollapse:true,
+      animationDuration:400, animationDurationUpdate:400,
+    }]
+  }, true);
+}
+
+function doExpand() { myChart && myChart.dispatchAction({type:'expandAll',seriesIndex:0}); }
+function doCollapse() { myChart && myChart.dispatchAction({type:'collapseAll',seriesIndex:0}); }
+function doReset() { myChart && myChart.dispatchAction({type:'restore',seriesIndex:0}); }
+</script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<h2>实时评估页面 - 含红蓝方部署</h2>
+<p class="subtitle">弹药统计 + 红蓝方树形部署 + 装备轨迹</p>
+
+<div class="mockup">
+  <div class="mockup-header">实时评估系统</div>
+  <div class="mockup-body" style="padding: 20px; background: #fff;">
+
+    <!-- 顶部：实例选择 -->
+    <div style="margin-bottom: 20px; display: flex; align-items: center; gap: 12px;">
+      <label style="color: #666; font-size: 14px;">选择实例：</label>
+      <select style="padding: 6px 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+        <option>实例 001</option>
+        <option>实例 002</option>
+        <option>实例 003</option>
+      </select>
+      <div style="margin-left: auto; display: flex; align-items: center; gap: 8px;">
+        <span style="width: 8px; height: 8px; background: #52c41a; border-radius: 50%;"></span>
+        <span style="color: #52c41a; font-size: 12px;">已连接</span>
+      </div>
+    </div>
+
+    <!-- 第一行：弹药型号统计卡片 -->
+    <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 20px;">
+      <div style="border: 1px solid #eee; border-radius: 6px; padding: 14px;">
+        <div style="font-size: 13px; color: #333; font-weight: 500; margin-bottom: 10px;">型号 A</div>
+        <div style="display: flex; justify-content: space-between; font-size: 12px; color: #666;">
+          <span>发射</span><span style="font-weight: 600;">320</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 12px; color: #666; margin-top: 4px;">
+          <span>命中</span><span style="font-weight: 600; color: #52c41a;">288</span>
+        </div>
+      </div>
+      <div style="border: 1px solid #eee; border-radius: 6px; padding: 14px;">
+        <div style="font-size: 13px; color: #333; font-weight: 500; margin-bottom: 10px;">型号 B</div>
+        <div style="display: flex; justify-content: space-between; font-size: 12px; color: #666;">
+          <span>发射</span><span style="font-weight: 600;">280</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 12px; color: #666; margin-top: 4px;">
+          <span>命中</span><span style="font-weight: 600; color: #52c41a;">252</span>
+        </div>
+      </div>
+      <div style="border: 1px solid #eee; border-radius: 6px; padding: 14px;">
+        <div style="font-size: 13px; color: #333; font-weight: 500; margin-bottom: 10px;">型号 C</div>
+        <div style="display: flex; justify-content: space-between; font-size: 12px; color: #666;">
+          <span>发射</span><span style="font-weight: 600;">450</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 12px; color: #666; margin-top: 4px;">
+          <span>命中</span><span style="font-weight: 600; color: #52c41a;">405</span>
+        </div>
+      </div>
+      <div style="border: 1px solid #eee; border-radius: 6px; padding: 14px;">
+        <div style="font-size: 13px; color: #333; font-weight: 500; margin-bottom: 10px;">型号 D</div>
+        <div style="display: flex; justify-content: space-between; font-size: 12px; color: #666;">
+          <span>发射</span><span style="font-weight: 600;">234</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 12px; color: #666; margin-top: 4px;">
+          <span>命中</span><span style="font-weight: 600; color: #52c41a;">211</span>
+        </div>
+      </div>
+      <div style="border: 1px solid #eee; border-radius: 6px; padding: 14px; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+        <div style="font-size: 13px; color: #999; margin-bottom: 6px;">命中率</div>
+        <div style="font-size: 28px; font-weight: 600; color: #1890ff;">90.0%</div>
+      </div>
+    </div>
+
+    <!-- 第二行：红蓝方部署树 -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+      <!-- 红方 -->
+      <div style="border: 1px solid #eee; border-radius: 6px; padding: 16px;">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px;">
+          <span style="width: 10px; height: 10px; background: #ff4d4f; border-radius: 2px;"></span>
+          <span style="color: #333; font-size: 14px; font-weight: 500;">红方部署</span>
+        </div>
+        <div style="font-family: monospace; font-size: 13px; color: #666; line-height: 1.8;">
+          <div style="cursor: pointer;">
+            <span style="color: #999;">▼</span> <span style="font-weight: 500; color: #333;">指挥部</span>
+          </div>
+          <div style="padding-left: 20px;">
+            <div>├─ <span style="color: #52c41a;">雷达站</span> <span style="color: #999; font-size: 11px;">(120, 50)</span></div>
+            <div>└─ <span style="color: #52c41a;">通信中心</span> <span style="color: #999; font-size: 11px;">(100, 40)</span></div>
+          </div>
+          <div style="cursor: pointer; margin-top: 8px;">
+            <span style="color: #999;">▼</span> <span style="font-weight: 500; color: #333;">作战单位</span>
+          </div>
+          <div style="padding-left: 20px;">
+            <div>├─ <span style="color: #ff4d4f;">装备A</span> <span style="color: #999; font-size: 11px;">(150, 80)</span></div>
+            <div>├─ <span style="color: #ff4d4f;">装备B</span> <span style="color: #999; font-size: 11px;">(180, 90)</span></div>
+            <div>└─ <span style="color: #ff4d4f;">装备C</span> <span style="color: #999; font-size: 11px;">(200, 85)</span></div>
+          </div>
+          <div style="cursor: pointer; margin-top: 8px;">
+            <span style="color: #999;">▶</span> <span style="font-weight: 500; color: #333;">后勤保障</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 蓝方 -->
+      <div style="border: 1px solid #eee; border-radius: 6px; padding: 16px;">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px;">
+          <span style="width: 10px; height: 10px; background: #1890ff; border-radius: 2px;"></span>
+          <span style="color: #333; font-size: 14px; font-weight: 500;">蓝方部署</span>
+        </div>
+        <div style="font-family: monospace; font-size: 13px; color: #666; line-height: 1.8;">
+          <div style="cursor: pointer;">
+            <span style="color: #999;">▼</span> <span style="font-weight: 500; color: #333;">指挥部</span>
+          </div>
+          <div style="padding-left: 20px;">
+            <div>├─ <span style="color: #52c41a;">雷达站</span> <span style="color: #999; font-size: 11px;">(350, 120)</span></div>
+            <div>└─ <span style="color: #52c41a;">通信中心</span> <span style="color: #999; font-size: 11px;">(380, 100)</span></div>
+          </div>
+          <div style="cursor: pointer; margin-top: 8px;">
+            <span style="color: #999;">▼</span> <span style="font-weight: 500; color: #333;">作战单位</span>
+          </div>
+          <div style="padding-left: 20px;">
+            <div>├─ <span style="color: #1890ff;">装备X</span> <span style="color: #999; font-size: 11px;">(300, 90)</span></div>
+            <div>├─ <span style="color: #1890ff;">装备Y</span> <span style="color: #999; font-size: 11px;">(280, 100)</span></div>
+            <div>└─ <span style="color: #1890ff;">装备Z</span> <span style="color: #999; font-size: 11px;">(260, 95)</span></div>
+          </div>
+          <div style="cursor: pointer; margin-top: 8px;">
+            <span style="color: #999;">▶</span> <span style="font-weight: 500; color: #333;">后勤保障</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 第三行：装备轨迹图 -->
+    <div style="border: 1px solid #eee; border-radius: 6px; padding: 16px; margin-bottom: 20px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <span style="color: #333; font-size: 14px; font-weight: 500;">装备坐标轨迹</span>
+        <div style="display: flex; gap: 16px; font-size: 12px;">
+          <span style="display: flex; align-items: center; gap: 4px;">
+            <span style="width: 12px; height: 3px; background: #ff4d4f; border-radius: 2px;"></span>
+            <span style="color: #666;">红方装备</span>
+          </span>
+          <span style="display: flex; align-items: center; gap: 4px;">
+            <span style="width: 12px; height: 3px; background: #1890ff; border-radius: 2px;"></span>
+            <span style="color: #666;">蓝方装备</span>
+          </span>
+        </div>
+      </div>
+      <div style="height: 200px; background: #fafafa; border-radius: 4px; position: relative; padding: 20px;">
+        <svg style="position: absolute; left: 25px; right: 20px; top: 20px; bottom: 20px; width: calc(100% - 45px); height: calc(100% - 40px);" viewBox="0 0 400 150" preserveAspectRatio="none">
+          <!-- 网格线 -->
+          <line x1="0" y1="0" x2="400" y2="0" stroke="#eee" stroke-width="1"/>
+          <line x1="0" y1="50" x2="400" y2="50" stroke="#eee" stroke-width="1"/>
+          <line x1="0" y1="100" x2="400" y2="100" stroke="#eee" stroke-width="1"/>
+          <line x1="0" y1="150" x2="400" y2="150" stroke="#eee" stroke-width="1"/>
+          <!-- 红方轨迹 -->
+          <polyline points="50,120 100,100 150,90 200,85 250,80 300,75 350,70 400,65"
+            fill="none" stroke="#ff4d4f" stroke-width="2"/>
+          <text x="402" y="65" fill="#ff4d4f" font-size="10">装备A</text>
+          <polyline points="50,100 100,95 150,85 200,80 250,75 300,70 350,65 400,60"
+            fill="none" stroke="#ff4d4f" stroke-width="2" stroke-dasharray="5,3"/>
+          <text x="402" y="60" fill="#ff4d4f" font-size="10">装备B</text>
+          <!-- 蓝方轨迹 -->
+          <polyline points="50,80 100,85 150,90 200,95 250,100 300,105 350,110 400,115"
+            fill="none" stroke="#1890ff" stroke-width="2"/>
+          <text x="402" y="115" fill="#1890ff" font-size="10">装备X</text>
+          <polyline points="50,60 100,65 150,70 200,75 250,80 300,85 350,90 400,95"
+            fill="none" stroke="#1890ff" stroke-width="2" stroke-dasharray="5,3"/>
+          <text x="402" y="95" fill="#1890ff" font-size="10">装备Y</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 第四行：时间线 -->
+    <div style="border: 1px solid #eee; border-radius: 6px; padding: 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <span style="color: #333; font-size: 14px; font-weight: 500;">实时日志</span>
+        <button style="background: white; color: #666; border: 1px solid #ddd; padding: 4px 10px; border-radius: 4px; font-size: 12px;">清空</button>
+      </div>
+      <div style="max-height: 150px; overflow-y: auto;">
+        <div style="display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid #f5f5f5;">
+          <span style="color: #999; font-size: 12px; min-width: 60px;">22:10:32</span>
+          <span style="background: #f6ffed; color: #52c41a; padding: 2px 8px; border-radius: 4px; font-size: 12px;">命中</span>
+          <span style="color: #666; font-size: 13px;">红方装备A 命中蓝方装备X</span>
+        </div>
+        <div style="display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid #f5f5f5;">
+          <span style="color: #999; font-size: 12px; min-width: 60px;">22:10:28</span>
+          <span style="background: #fff1f0; color: #ff4d4f; padding: 2px 8px; border-radius: 4px; font-size: 12px;">发射</span>
+          <span style="color: #666; font-size: 13px;">红方装备A 发射型号A #1284</span>
+        </div>
+        <div style="display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid #f5f5f5;">
+          <span style="color: #999; font-size: 12px; min-width: 60px;">22:10:15</span>
+          <span style="background: #e6f7ff; color: #1890ff; padding: 2px 8px; border-radius: 4px; font-size: 12px;">移动</span>
+          <span style="color: #666; font-size: 13px;">蓝方装备Y 移动至 (280, 100)</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

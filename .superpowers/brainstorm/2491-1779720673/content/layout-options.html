@@ -1,0 +1,107 @@
+<h2>评估指标体系页面 — 布局方案</h2>
+<p class="subtitle">左侧指标树 + 右侧 ECharts 树形图</p>
+
+<div class="split">
+  <!-- 方案 A -->
+  <div class="mockup" onclick="toggleSelect(this)" data-choice="a" style="cursor:pointer">
+    <div class="mockup-header">A：左右等分</div>
+    <div class="mockup-body">
+      <div style="display:flex;height:400px;border:1px solid #e0e0e0;border-radius:6px;overflow:hidden">
+        <div style="width:50%;border-right:1px solid #e0e0e0;padding:12px;background:#fafbfc">
+          <div style="font-weight:600;margin-bottom:8px;color:#333">指标树</div>
+          <div style="font-size:13px;color:#666;line-height:1.8">
+            ▾ 综合评估<br>
+            &nbsp;&nbsp;├─ 财务指标<br>
+            &nbsp;&nbsp;│&nbsp;&nbsp;├─ 营收增长率<br>
+            &nbsp;&nbsp;│&nbsp;&nbsp;└─ 净利润率<br>
+            &nbsp;&nbsp;├─ 运营指标<br>
+            &nbsp;&nbsp;│&nbsp;&nbsp;├─ 存货周转率<br>
+            &nbsp;&nbsp;│&nbsp;&nbsp;└─ 应收账款周转天数<br>
+            &nbsp;&nbsp;└─ 安全指标<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├─ 资产负债率<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─ 流动比率
+          </div>
+        </div>
+        <div style="width:50%;padding:12px;background:#f8f9fa;display:flex;align-items:center;justify-content:center">
+          <div style="text-align:center;color:#999">
+            <div style="font-size:48px;margin-bottom:8px">🌳</div>
+            <div>ECharts 树形图</div>
+            <div style="font-size:12px;margin-top:4px">可视化展示指标层级关系</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>左右等分布局</h3>
+      <p>树形图和 ECharts 各占 50%，均衡展示</p>
+    </div>
+  </div>
+
+  <!-- 方案 B -->
+  <div class="mockup" onclick="toggleSelect(this)" data-choice="b" style="cursor:pointer">
+    <div class="mockup-header">B：左窄右宽</div>
+    <div class="mockup-body">
+      <div style="display:flex;height:400px;border:1px solid #e0e0e0;border-radius:6px;overflow:hidden">
+        <div style="width:35%;border-right:1px solid #e0e0e0;padding:12px;background:#fafbfc">
+          <div style="font-weight:600;margin-bottom:8px;color:#333">指标树</div>
+          <div style="font-size:13px;color:#666;line-height:1.8">
+            ▾ 综合评估<br>
+            &nbsp;&nbsp;├─ 财务指标<br>
+            &nbsp;&nbsp;│&nbsp;&nbsp;├─ 营收增长率<br>
+            &nbsp;&nbsp;│&nbsp;&nbsp;└─ 净利润率<br>
+            &nbsp;&nbsp;├─ 运营指标<br>
+            &nbsp;&nbsp;│&nbsp;&nbsp;├─ 存货周转率<br>
+            &nbsp;&nbsp;│&nbsp;&nbsp;└─ 应收账款周转天数<br>
+            &nbsp;&nbsp;└─ 安全指标<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├─ 资产负债率<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─ 流动比率
+          </div>
+        </div>
+        <div style="width:65%;padding:12px;background:#f8f9fa;display:flex;align-items:center;justify-content:center">
+          <div style="text-align:center;color:#999">
+            <div style="font-size:48px;margin-bottom:8px">🌳</div>
+            <div>ECharts 树形图</div>
+            <div style="font-size:12px;margin-top:4px">可视化展示指标层级关系</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>左窄右宽</h3>
+      <p>树形导航占 35%，ECharts 可视化占 65%，突出图表</p>
+    </div>
+  </div>
+
+  <!-- 方案 C -->
+  <div class="mockup" onclick="toggleSelect(this)" data-choice="c" style="cursor:pointer">
+    <div class="mockup-header">C：树形覆盖</div>
+    <div class="mockup-body">
+      <div style="position:relative;height:400px;border:1px solid #e0e0e0;border-radius:6px;overflow:hidden;background:#f8f9fa">
+        <div style="position:absolute;left:12px;top:12px;width:220px;background:white;border:1px solid #e0e0e0;border-radius:6px;padding:12px;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,0.1)">
+          <div style="font-weight:600;margin-bottom:8px;color:#333">指标树</div>
+          <div style="font-size:13px;color:#666;line-height:1.8">
+            ▾ 综合评估<br>
+            &nbsp;&nbsp;├─ 财务指标<br>
+            &nbsp;&nbsp;│&nbsp;&nbsp;├─ 营收增长率<br>
+            &nbsp;&nbsp;│&nbsp;&nbsp;└─ 净利润率<br>
+            &nbsp;&nbsp;├─ 运营指标<br>
+            &nbsp;&nbsp;│&nbsp;&nbsp;├─ 存货周转率<br>
+            &nbsp;&nbsp;│&nbsp;&nbsp;└─ 应收账款周转天数<br>
+            &nbsp;&nbsp;└─ 安全指标
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:center;height:100%">
+          <div style="text-align:center;color:#999">
+            <div style="font-size:48px;margin-bottom:8px">🌳</div>
+            <div>ECharts 树形图</div>
+            <div style="font-size:12px;margin-top:4px">可视化展示指标层级关系</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>树形覆盖层</h3>
+      <p>ECharts 全屏展示，树形导航以浮层覆盖在左上角</p>
+    </div>
+  </div>
+</div>

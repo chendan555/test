@@ -1,0 +1,80 @@
+<h2>登录页布局方案</h2>
+<p class="subtitle">简约白色系 · 企业后台管理系统</p>
+
+<div class="cards">
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#f8fafc;padding:24px;display:flex;align-items:center;justify-content:center;">
+      <!-- 方案A: 居中卡片 -->
+      <div style="width:100%;max-width:380px;">
+        <div style="text-align:center;margin-bottom:24px;">
+          <div style="width:48px;height:48px;background:#e2e8f0;border-radius:12px;margin:0 auto 12px;"></div>
+          <div style="height:20px;width:120px;background:#e2e8f0;border-radius:4px;margin:0 auto;"></div>
+        </div>
+        <div style="background:#fff;border-radius:12px;padding:24px;box-shadow:0 4px 24px rgba(0,0,0,0.08);">
+          <div style="height:12px;width:60px;background:#e2e8f0;border-radius:4px;margin-bottom:16px;"></div>
+          <div style="height:40px;background:#f1f5f9;border-radius:8px;margin-bottom:12px;"></div>
+          <div style="height:12px;width:60px;background:#e2e8f0;border-radius:4px;margin-bottom:16px;margin-top:16px;"></div>
+          <div style="height:40px;background:#f1f5f9;border-radius:8px;margin-bottom:16px;"></div>
+          <div style="height:44px;background:#2563eb;border-radius:8px;margin-bottom:12px;"></div>
+          <div style="display:flex;justify-content:space-between;">
+            <div style="height:12px;width:80px;background:#e2e8f0;border-radius:4px;"></div>
+            <div style="height:12px;width:60px;background:#e2e8f0;border-radius:4px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A. 居中卡片式</h3>
+      <p>经典居中布局，白色卡片 + 浅灰背景，干净整洁，适合大多数企业场景</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);padding:24px;display:flex;align-items:center;justify-content:center;">
+      <!-- 方案B: 左右分栏 -->
+      <div style="display:flex;width:100%;max-width:420px;height:220px;overflow:hidden;border-radius:12px;">
+        <div style="flex:1;background:rgba(255,255,255,0.15);padding:20px;display:flex;flex-direction:column;justify-content:center;">
+          <div style="height:16px;width:80px;background:rgba(255,255,255,0.3);border-radius:4px;margin-bottom:12px;"></div>
+          <div style="height:10px;width:100%;background:rgba(255,255,255,0.2);border-radius:4px;margin-bottom:8px;"></div>
+          <div style="height:10px;width:80%;background:rgba(255,255,255,0.2);border-radius:4px;"></div>
+        </div>
+        <div style="flex:1.2;background:#fff;padding:16px;">
+          <div style="height:10px;width:40px;background:#e2e8f0;border-radius:4px;margin-bottom:12px;"></div>
+          <div style="height:32px;background:#f1f5f9;border-radius:6px;margin-bottom:8px;"></div>
+          <div style="height:10px;width:40px;background:#e2e8f0;border-radius:4px;margin-bottom:12px;margin-top:12px;"></div>
+          <div style="height:32px;background:#f1f5f9;border-radius:6px;margin-bottom:12px;"></div>
+          <div style="height:36px;background:#2563eb;border-radius:6px;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B. 左右分栏式</h3>
+      <p>左侧渐变品牌区 + 右侧白色表单，视觉层次丰富，更有现代感</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#fff;padding:24px;display:flex;align-items:center;justify-content:center;">
+      <!-- 方案C: 全屏极简 -->
+      <div style="width:100%;max-width:320px;text-align:center;">
+        <div style="width:56px;height:56px;background:linear-gradient(135deg,#2563eb,#7c3aed);border-radius:16px;margin:0 auto 16px;"></div>
+        <div style="height:18px;width:140px;background:#1e293b;border-radius:4px;margin:0 auto 24px;"></div>
+        <div style="text-align:left;">
+          <div style="height:12px;width:48px;background:#64748b;border-radius:4px;margin-bottom:8px;"></div>
+          <div style="height:44px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:16px;"></div>
+          <div style="height:12px;width:48px;background:#64748b;border-radius:4px;margin-bottom:8px;"></div>
+          <div style="height:44px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:20px;"></div>
+          <div style="height:48px;background:#2563eb;border-radius:10px;margin-bottom:16px;"></div>
+          <div style="display:flex;justify-content:center;gap:16px;">
+            <div style="height:12px;width:70px;background:#94a3b8;border-radius:4px;"></div>
+            <div style="height:12px;width:70px;background:#94a3b8;border-radius:4px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C. 全屏极简式</h3>
+      <p>纯白背景，表单居中，极致简约，突出内容本身</p>
+    </div>
+  </div>
+</div>

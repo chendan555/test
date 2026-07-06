@@ -1,0 +1,38 @@
+<h2>设计方案 — 技术实现路径</h2>
+<p class="subtitle">基于纯前端原生 HTML/CSS/JS + ECharts</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>单页应用 — 一个 index.html</h3>
+      <p>所有代码写在一个 HTML 文件中，内联 CSS 和 JS。最简单，适合快速原型。</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>优点</h4><ul><li>零配置，直接浏览器打开</li><li>部署简单</li></ul></div>
+        <div class="cons"><h4>缺点</h4><ul><li>文件会很大，难维护</li><li>不适合后续扩展</li></ul></div>
+      </div>
+    </div>
+  </div>
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>模块化拆分 — 推荐</h3>
+      <p>index.html + 独立 CSS/JS 模块，按职责拆分：布局、指标树、ECharts、聊天组件。</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>优点</h4><ul><li>结构清晰，易于维护</li><li>后续对接后端时改动小</li><li>各模块可独立测试</li></ul></div>
+        <div class="cons"><h4>缺点</h4><ul><li>需要本地服务器（file:// 协议有跨域问题）</li></ul></div>
+      </div>
+    </div>
+  </div>
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Vite 脚手架</h3>
+      <p>用 Vite 初始化项目，自动处理模块化和热更新。最规范但引入构建工具。</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>优点</h4><ul><li>热更新开发体验好</li><li>后续可平滑迁移到框架</li></ul></div>
+        <div class="cons"><h4>缺点</h4><ul><li>引入构建依赖</li><li>对纯原生项目来说偏重</li></ul></div>
+      </div>
+    </div>
+  </div>
+</div>

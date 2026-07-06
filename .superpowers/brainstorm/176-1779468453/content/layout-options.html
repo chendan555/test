@@ -1,0 +1,117 @@
+<h2>大模型智能推荐评估指标系统 — 布局方案</h2>
+<p class="subtitle">左侧指标树 + 中间 ECharts 可视化 + 右侧可收缩聊天</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>经典三栏 — 固定宽度侧栏</h3>
+      <p>左侧 260px 固定指标树，右侧 320px 固定聊天栏，中间自适应 ECharts</p>
+    </div>
+  </div>
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>可收缩侧栏 — 按钮切换</h3>
+      <p>左/右栏均可通过按钮收缩为 icon 模式，中间区域动态扩展</p>
+    </div>
+  </div>
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>抽屉式聊天 — 右侧滑出</h3>
+      <p>左侧固定指标树，右侧聊天以抽屉形式从边缘滑出/收起</p>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:2rem;">
+  <h3>线框图预览 — 方案 B（推荐）</h3>
+  <div class="mockup">
+    <div class="mockup-header">可收缩侧栏布局</div>
+    <div class="mockup-body">
+      <div style="display:flex;height:400px;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;">
+        <!-- 左侧指标树 -->
+        <div style="width:240px;background:#f8fafc;border-right:1px solid #e5e7eb;display:flex;flex-direction:column;">
+          <div style="padding:12px 16px;border-bottom:1px solid #e5e7eb;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:space-between;">
+            <span>指标体系</span>
+            <button style="background:none;border:none;cursor:pointer;font-size:16px;">◀</button>
+          </div>
+          <div style="flex:1;padding:8px 0;overflow-y:auto;">
+            <div style="padding:6px 16px;font-size:13px;color:#6b7280;">📁 准确性指标</div>
+            <div style="padding:6px 16px 6px 32px;font-size:12px;">准确率 (Accuracy)</div>
+            <div style="padding:6px 16px 6px 32px;font-size:12px;">精确率 (Precision)</div>
+            <div style="padding:6px 16px 6px 32px;font-size:12px;">召回率 (Recall)</div>
+            <div style="padding:6px 16px;font-size:13px;color:#6b7280;">📁 效率指标</div>
+            <div style="padding:6px 16px 6px 32px;font-size:12px;">响应时间</div>
+            <div style="padding:6px 16px 6px 32px;font-size:12px;">吞吐量 (QPS)</div>
+            <div style="padding:6px 16px;font-size:13px;color:#6b7280;">📁 安全性指标</div>
+            <div style="padding:6px 16px 6px 32px;font-size:12px;">有害内容率</div>
+            <div style="padding:6px 16px 6px 32px;font-size:12px;">隐私合规率</div>
+          </div>
+        </div>
+
+        <!-- 中间 ECharts 区域 -->
+        <div style="flex:1;background:#fff;display:flex;flex-direction:column;">
+          <div style="padding:12px 16px;border-bottom:1px solid #e5e7eb;font-weight:600;font-size:14px;">
+            评估指标树 — ECharts 可视化
+          </div>
+          <div style="flex:1;display:flex;align-items:center;justify-content:center;background:#fafafa;">
+            <div style="text-align:center;color:#9ca3af;">
+              <div style="font-size:48px;margin-bottom:8px;">📊</div>
+              <div style="font-size:13px;">ECharts 树形图渲染区域</div>
+              <div style="font-size:11px;margin-top:4px;">支持缩放、拖拽、节点点击</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧聊天栏 -->
+        <div style="width:320px;background:#f8fafc;border-left:1px solid #e5e7eb;display:flex;flex-direction:column;">
+          <div style="padding:12px 16px;border-bottom:1px solid #e5e7eb;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:space-between;">
+            <span>AI 助手</span>
+            <button style="background:none;border:none;cursor:pointer;font-size:16px;">▶</button>
+          </div>
+          <div style="flex:1;padding:16px;overflow-y:auto;">
+            <div style="background:#e0f2fe;border-radius:8px;padding:10px 14px;font-size:13px;margin-bottom:12px;max-width:85%;">
+              您好！我是评估指标助手。请选择左侧指标或直接提问。
+            </div>
+            <div style="background:#3b82f6;color:#fff;border-radius:8px;padding:10px 14px;font-size:13px;margin-bottom:12px;max-width:85%;margin-left:auto;">
+              帮我推荐适合代码生成任务的评估指标
+            </div>
+            <div style="background:#e0f2fe;border-radius:8px;padding:10px 14px;font-size:13px;max-width:85%;">
+              对于代码生成任务，建议关注以下指标：<br>
+              1. Pass@k — 一次生成通过测试的比例<br>
+              2. CodeBLEU — 代码相似度<br>
+              3. 功能正确性 — 单元测试覆盖率
+            </div>
+          </div>
+          <div style="padding:12px 16px;border-top:1px solid #e5e7eb;display:flex;gap:8px;">
+            <input style="flex:1;border:1px solid #d1d5db;border-radius:6px;padding:8px 12px;font-size:13px;" placeholder="输入问题...">
+            <button style="background:#3b82f6;color:#fff;border:none;border-radius:6px;padding:8px 16px;font-size:13px;cursor:pointer;">发送</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:1.5rem;">
+  <h3>方案对比</h3>
+  <div class="pros-cons">
+    <div class="pros">
+      <h4>方案 B 优点</h4>
+      <ul>
+        <li>左右栏均可收缩，最大化 ECharts 可视化空间</li>
+        <li>收缩后仅保留 icon，不占用过多空间</li>
+        <li>用户体验灵活，适应不同屏幕尺寸</li>
+      </ul>
+    </div>
+    <div class="cons">
+      <h4>方案 B 缺点</h4>
+      <ul>
+        <li>实现复杂度稍高（需要状态管理）</li>
+        <li>收缩/展开需要平滑动画</li>
+      </ul>
+    </div>
+  </div>
+</div>

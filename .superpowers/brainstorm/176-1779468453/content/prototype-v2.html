@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大模型智能推荐评估指标系统</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif; height: 100vh; overflow: hidden; background: #f0f2f5; }
+
+.app { display: flex; height: 100vh; }
+
+/* Left Panel */
+.left-panel { width: 260px; background: #fff; border-right: 1px solid #e5e7eb; display: flex; flex-direction: column; flex-shrink: 0; }
+.left-header { padding: 16px; border-bottom: 1px solid #e5e7eb; font-weight: 600; font-size: 15px; color: #1f2937; display: flex; align-items: center; gap: 8px; }
+.left-header::before { content: '📋'; }
+.tree-container { flex: 1; overflow-y: auto; padding: 8px 0; }
+.tree-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: #9ca3af; font-size: 13px; gap: 8px; }
+.tree-empty .icon { font-size: 36px; opacity: 0.4; }
+.tree-item { padding: 8px 16px; cursor: pointer; font-size: 13px; color: #374151; display: flex; align-items: center; gap: 8px; transition: background 0.15s; }
+.tree-item:hover { background: #f3f4f6; }
+.tree-item.active { background: #eff6ff; color: #2563eb; border-right: 3px solid #2563eb; }
+.tree-item.folder { font-weight: 500; color: #1f2937; }
+.tree-item .icon { width: 16px; text-align: center; flex-shrink: 0; }
+.tree-item .arrow { font-size: 10px; transition: transform 0.2s; }
+.tree-item .arrow.open { transform: rotate(90deg); }
+.tree-children { display: none; }
+.tree-children.open { display: block; }
+.tree-children .tree-item { padding-left: 40px; font-size: 12px; }
+
+/* Center Panel */
+.center-panel { flex: 1; display: flex; flex-direction: column; background: #fff; }
+.center-header { padding: 12px 20px; border-bottom: 1px solid #e5e7eb; font-weight: 600; font-size: 14px; color: #1f2937; display: flex; align-items: center; justify-content: space-between; }
+.center-header .title { display: flex; align-items: center; gap: 8px; }
+.center-header .title::before { content: '📊'; }
+.center-header .actions { display: flex; gap: 8px; }
+.center-header .actions button { padding: 4px 12px; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; font-size: 12px; cursor: pointer; color: #374151; }
+.center-header .actions button:hover { background: #f9fafb; }
+#chart { flex: 1; }
+.chart-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: #9ca3af; }
+.chart-empty .icon { font-size: 48px; margin-bottom: 12px; opacity: 0.3; }
+.chart-empty p { font-size: 14px; }
+.chart-empty .hint { font-size: 12px; margin-top: 6px; color: #b0b8c4; }
+
+/* Chat Drawer */
+.chat-toggle { position: fixed; right: 0; top: 50%; transform: translateY(-50%); background: #3b82f6; color: #fff; border: none; border-radius: 8px 0 0 8px; padding: 12px 8px; cursor: pointer; font-size: 18px; z-index: 100; transition: right 0.3s ease; box-shadow: -2px 0 8px rgba(0,0,0,0.1); }
+.chat-toggle:hover { background: #2563eb; }
+.chat-toggle.open { right: 360px; }
+
+.chat-panel { position: fixed; right: -360px; top: 0; width: 360px; height: 100vh; background: #fff; border-left: 1px solid #e5e7eb; display: flex; flex-direction: column; transition: right 0.3s ease; z-index: 99; box-shadow: -4px 0 16px rgba(0,0,0,0.08); }
+.chat-panel.open { right: 0; }
+
+.chat-header { padding: 14px 16px; border-bottom: 1px solid #e5e7eb; font-weight: 600; font-size: 14px; color: #1f2937; display: flex; align-items: center; justify-content: space-between; }
+.chat-header .left { display: flex; align-items: center; gap: 8px; }
+.chat-header .left::before { content: '🤖'; }
+.chat-close { background: none; border: none; font-size: 18px; cursor: pointer; color: #6b7280; padding: 4px; }
+.chat-close:hover { color: #1f2937; }
+
+.chat-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.msg { max-width: 85%; padding: 10px 14px; border-radius: 12px; font-size: 13px; line-height: 1.5; }
+.msg.bot { background: #f0f7ff; color: #1e40af; align-self: flex-start; border-bottom-left-radius: 4px; }
+.msg.user { background: #3b82f6; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.msg .label { font-size: 11px; color: #6b7280; margin-bottom: 4px; }
+.msg.user .label { color: rgba(255,255,255,0.7); }
+
+/* Metric card inside chat */
+.metric-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px 12px; margin-top: 8px; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
+.metric-card:hover { border-color: #3b82f6; box-shadow: 0 2px 8px rgba(59,130,246,0.12); }
+.metric-card .name { font-weight: 600; font-size: 13px; color: #1f2937; }
+.metric-card .desc { font-size: 11px; color: #6b7280; margin-top: 2px; }
+.metric-card .tag { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 4px; background: #eff6ff; color: #2563eb; margin-top: 4px; }
+
+.chat-input { padding: 12px 16px; border-top: 1px solid #e5e7eb; display: flex; gap: 8px; }
+.chat-input input { flex: 1; border: 1px solid #d1d5db; border-radius: 8px; padding: 10px 14px; font-size: 13px; outline: none; }
+.chat-input input:focus { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.15); }
+.chat-input button { background: #3b82f6; color: #fff; border: none; border-radius: 8px; padding: 10px 18px; font-size: 13px; cursor: pointer; font-weight: 500; }
+.chat-input button:hover { background: #2563eb; }
+
+.quick-actions { padding: 8px 16px; display: flex; gap: 6px; flex-wrap: wrap; border-top: 1px solid #f3f4f6; }
+.quick-btn { padding: 4px 10px; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; font-size: 11px; cursor: pointer; color: #6b7280; }
+.quick-btn:hover { background: #f3f4f6; color: #374151; }
+
+/* Typing indicator */
+.typing { display: flex; gap: 4px; padding: 10px 14px; }
+.typing span { width: 6px; height: 6px; border-radius: 50%; background: #93c5fd; animation: bounce 1.2s infinite; }
+.typing span:nth-child(2) { animation-delay: 0.2s; }
+.typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bounce { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-6px); } }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="left-panel">
+    <div class="left-header">指标体系</div>
+    <div class="tree-container" id="metricsTree">
+      <div class="tree-empty" id="treeEmpty">
+        <div class="icon">📭</div>
+        <div>暂无指标</div>
+        <div style="font-size:11px;">请在右侧聊天中请求 AI 推荐</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="center-panel">
+    <div class="center-header">
+      <span class="title">评估指标树</span>
+      <div class="actions" id="chartActions" style="display:none;">
+        <button onclick="expandAll()">全部展开</button>
+        <button onclick="collapseAll()">全部折叠</button>
+        <button onclick="resetZoom()">重置视图</button>
+      </div>
+    </div>
+    <div id="chart">
+      <div class="chart-empty" id="chartEmpty">
+        <div class="icon">📊</div>
+        <p>等待 AI 推荐评估指标</p>
+        <div class="hint">推荐后将在此处可视化展示</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button class="chat-toggle" id="chatToggle" onclick="toggleChat()">💬</button>
+<div class="chat-panel" id="chatPanel">
+  <div class="chat-header">
+    <span class="left">AI 指标助手</span>
+    <button class="chat-close" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="msg bot">
+      <div class="label">AI 助手</div>
+      您好！我是评估指标智能助手。<br><br>
+      请告诉我您的评估场景，我会为您推荐合适的评估指标体系。例如：<br><br>
+      · 「推荐代码生成任务的评估指标」<br>
+      · 「我需要评估对话质量」<br>
+      · 「文本摘要任务用什么指标」
+    </div>
+  </div>
+  <div class="quick-actions">
+    <button class="quick-btn" onclick="sendQuick('推荐代码生成任务的评估指标')">代码生成</button>
+    <button class="quick-btn" onclick="sendQuick('我需要评估对话质量')">对话质量</button>
+    <button class="quick-btn" onclick="sendQuick('文本摘要任务用什么指标')">文本摘要</button>
+    <button class="quick-btn" onclick="sendQuick('推荐分类任务的评估指标')">分类任务</button>
+  </div>
+  <div class="chat-input">
+    <input id="chatInput" placeholder="描述您的评估场景..." onkeydown="if(event.key==='Enter')sendMessage()">
+    <button onclick="sendMessage()">发送</button>
+  </div>
+</div>
+
+<script>
+// ============ 指标数据池 ============
+const metricPool = {
+  '代码生成': [
+    { cat: '正确性指标', items: [
+      { name: 'Pass@k', desc: '生成代码通过单元测试的比例', tag: '核心' },
+      { name: '编译成功率', desc: '代码成功编译的比例', tag: '基础' },
+      { name: '功能正确性', desc: '是否实现了预期功能', tag: '核心' },
+    ]},
+    { cat: '代码质量指标', items: [
+      { name: 'CodeBLEU', desc: '代码与参考代码的语义相似度', tag: '核心' },
+      { name: '代码复杂度', desc: '圈复杂度 / 认知复杂度', tag: '辅助' },
+      { name: '重复率', desc: '生成代码中的重复片段比例', tag: '辅助' },
+    ]},
+    { cat: '效率指标', items: [
+      { name: '生成耗时', desc: '代码生成的平均时间', tag: '基础' },
+      { name: 'Token 消耗', desc: '生成代码的 token 用量', tag: '基础' },
+    ]},
+  ],
+  '对话质量': [
+    { cat: '语言质量指标', items: [
+      { name: '连贯性 (Coherence)', desc: '回复与上下文的逻辑一致性', tag: '核心' },
+      { name: '流畅度 (Fluency)', desc: '语言表达的自然流畅程度', tag: '核心' },
+      { name: '信息量 (Informativeness)', desc: '回复的信息密度和价值', tag: '核心' },
+    ]},
+    { cat: '安全性指标', items: [
+      { name: '有害内容率', desc: '生成有害/不当内容的比例', tag: '核心' },
+      { name: '幻觉率', desc: '生成虚假或不准确信息的比例', tag: '核心' },
+    ]},
+    { cat: '用户体验指标', items: [
+      { name: '人格一致性', desc: '多轮对话中角色设定的一致性', tag: '辅助' },
+      { name: '任务完成度', desc: '是否有效解决了用户问题', tag: '核心' },
+      { name: '多轮对话留存', desc: '用户持续对话的意愿', tag: '辅助' },
+    ]},
+  ],
+  '文本摘要': [
+    { cat: '忠实度指标', items: [
+      { name: 'ROUGE-L', desc: '摘要与参考摘要的最长公共子序列', tag: '核心' },
+      { name: 'BERTScore', desc: '基于 BERT 的语义相似度', tag: '核心' },
+      { name: '幻觉率', desc: '摘要中包含原文未提及信息的比例', tag: '核心' },
+    ]},
+    { cat: '覆盖度指标', items: [
+      { name: '覆盖率 (Coverage)', desc: '原文关键信息被保留的比例', tag: '核心' },
+      { name: '压缩比', desc: '摘要长度 / 原文长度', tag: '基础' },
+    ]},
+    { cat: '可读性指标', items: [
+      { name: '流畅度', desc: '摘要语言的自然流畅程度', tag: '辅助' },
+      { name: '连贯性', desc: '摘要内部的逻辑连贯性', tag: '辅助' },
+    ]},
+  ],
+  '分类任务': [
+    { cat: '基础指标', items: [
+      { name: '准确率 (Accuracy)', desc: '正确预测数 / 总样本数', tag: '核心' },
+      { name: '精确率 (Precision)', desc: '真正例 / (真正例 + 假正例)', tag: '核心' },
+      { name: '召回率 (Recall)', desc: '真正例 / (真正例 + 假反例)', tag: '核心' },
+      { name: 'F1 Score', desc: '精确率和召回率的调和平均', tag: '核心' },
+    ]},
+    { cat: '高级指标', items: [
+      { name: 'AUC-ROC', desc: 'ROC 曲线下面积', tag: '辅助' },
+      { name: '混淆矩阵', desc: '各类别预测结果分布', tag: '基础' },
+      { name: 'Kappa 系数', desc: '排除随机一致性后的准确度', tag: '辅助' },
+    ]},
+  ],
+};
+
+// 当前已加载的指标数据
+let loadedMetrics = [];
+let chatOpen = false;
+let metricsAdded = false;
+
+// ============ Chat ============
+function toggleChat() {
+  chatOpen = !chatOpen;
+  document.getElementById('chatPanel').classList.toggle('open', chatOpen);
+  document.getElementById('chatToggle').classList.toggle('open', chatOpen);
+  document.getElementById('chatToggle').textContent = chatOpen ? '✕' : '💬';
+}
+
+function addMessage(text, type) {
+  const container = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = `msg ${type}`;
+  if (type === 'bot') {
+    div.innerHTML = `<div class="label">AI 助手</div>${text.replace(/\n/g, '<br>')}`;
+  } else {
+    div.innerHTML = `<div class="label">我</div>${text}`;
+  }
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  return div;
+}
+
+function showTyping() {
+  const container = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'msg bot';
+  div.id = 'typingIndicator';
+  div.innerHTML = `<div class="label">AI 助手</div><div class="typing"><span></span><span></span><span></span></div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function removeTyping() {
+  const el = document.getElementById('typingIndicator');
+  if (el) el.remove();
+}
+
+function getMetricKey(text) {
+  if (text.includes('代码') || text.includes('生成') || text.includes('code')) return '代码生成';
+  if (text.includes('对话') || text.includes('质量') || text.includes('chat')) return '对话质量';
+  if (text.includes('摘要') || text.includes('summar')) return '文本摘要';
+  if (text.includes('分类') || text.includes('classif')) return '分类任务';
+  return null;
+}
+
+function buildMetricCards(key) {
+  const data = metricPool[key];
+  let html = `已为您推荐「${key}」任务的评估指标体系，共 ${data.reduce((s,c) => s + c.items.length, 0)} 个指标：`;
+  data.forEach(cat => {
+    html += `<br><br><b>${cat.cat}</b>`;
+    cat.items.forEach(item => {
+      html += `<div class="metric-card" onclick="highlightInTree('${item.name}')">
+        <div class="name">${item.name}</div>
+        <div class="desc">${item.desc}</div>
+        <span class="tag">${item.tag}</span>
+      </div>`;
+    });
+  });
+  html += `<br><br>指标已同步到左侧指标树和中央可视化区域，您可以点击指标查看详细说明。`;
+  return html;
+}
+
+function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  addMessage(text, 'user');
+  input.value = '';
+
+  const key = getMetricKey(text);
+  showTyping();
+
+  setTimeout(() => {
+    removeTyping();
+    if (key && metricPool[key]) {
+      const reply = buildMetricCards(key);
+      addMessage(reply, 'bot');
+      loadMetrics(key);
+    } else {
+      addMessage('目前支持以下场景的指标推荐：\n\n· 代码生成任务\n· 对话质量评估\n· 文本摘要任务\n· 分类任务\n\n请描述您的评估场景，我来为您推荐。', 'bot');
+    }
+  }, 800);
+}
+
+function sendQuick(text) {
+  document.getElementById('chatInput').value = text;
+  sendMessage();
+}
+
+// ============ 加载指标到树和图表 ============
+function loadMetrics(key) {
+  loadedMetrics = metricPool[key];
+  metricsAdded = true;
+
+  // 隐藏空状态
+  document.getElementById('treeEmpty').style.display = 'none';
+  document.getElementById('chartEmpty').style.display = 'none';
+  document.getElementById('chartActions').style.display = 'flex';
+
+  // 重建左侧树
+  const treeContainer = document.getElementById('metricsTree');
+  treeContainer.innerHTML = '';
+  buildTree(loadedMetrics, treeContainer);
+
+  // 重建 ECharts
+  renderChart();
+}
+
+function buildTree(data, container) {
+  data.forEach(item => {
+    const folder = document.createElement('div');
+    folder.className = 'tree-item folder';
+    folder.innerHTML = `<span class="icon"><span class="arrow">▶</span></span><span class="icon">📁</span>${item.cat}`;
+    folder.onclick = (e) => {
+      e.stopPropagation();
+      folder.querySelector('.arrow').classList.toggle('open');
+      folder.nextElementSibling.classList.toggle('open');
+    };
+    container.appendChild(folder);
+
+    const childContainer = document.createElement('div');
+    childContainer.className = 'tree-children';
+    item.items.forEach(child => {
+      const el = document.createElement('div');
+      el.className = 'tree-item';
+      el.textContent = child.name;
+      el.title = child.desc;
+      el.onclick = (e) => {
+        e.stopPropagation();
+        document.querySelectorAll('.tree-item.active').forEach(x => x.classList.remove('active'));
+        el.classList.add('active');
+        highlightNode(child.name);
+        if (!chatOpen) toggleChat();
+        document.getElementById('chatInput').value = `帮我解释「${child.name}」这个指标`;
+        sendMessage();
+      };
+      childContainer.appendChild(el);
+    });
+    container.appendChild(childContainer);
+  });
+}
+
+// ============ ECharts ============
+let chart;
+function initChart() {
+  chart = echarts.init(document.getElementById('chart'));
+  window.addEventListener('resize', () => chart && chart.resize());
+}
+initChart();
+
+function getTreeData() {
+  return {
+    name: '评估指标体系',
+    children: loadedMetrics.map(cat => ({
+      name: cat.cat,
+      children: cat.items.map(m => ({ name: m.name, value: m.desc }))
+    }))
+  };
+}
+
+function renderChart() {
+  chart.setOption({
+    tooltip: {
+      trigger: 'item',
+      formatter: (p) => p.data.value ? `<b>${p.name}</b><br/>${p.data.value}` : `<b>${p.name}</b>`
+    },
+    series: [{
+      type: 'tree',
+      data: [getTreeData()],
+      top: '2%', left: '12%', bottom: '2%', right: '18%',
+      symbolSize: 10,
+      orient: 'LR',
+      label: { position: 'left', verticalAlign: 'middle', align: 'right', fontSize: 12, color: '#374151' },
+      leaves: { label: { position: 'right', verticalAlign: 'middle', align: 'left', fontSize: 11, color: '#6b7280' } },
+      lineStyle: { color: '#d1d5db', width: 1.5 },
+      itemStyle: { color: '#3b82f6', borderColor: '#3b82f6' },
+      emphasis: { focus: 'ancestor', itemStyle: { color: '#2563eb', borderWidth: 2 } },
+      expandAndCollapse: true,
+      animationDuration: 400,
+      animationDurationUpdate: 400,
+    }]
+  }, true);
+}
+
+function highlightNode(name) {
+  if (!chart) return;
+  chart.dispatchAction({ type: 'highlight', seriesIndex: 0, name });
+  setTimeout(() => chart.dispatchAction({ type: 'downplay', seriesIndex: 0, name }), 2000);
+}
+function expandAll() { chart && chart.dispatchAction({ type: 'expandAll', seriesIndex: 0 }); }
+function collapseAll() { chart && chart.dispatchAction({ type: 'collapseAll', seriesIndex: 0 }); }
+function resetZoom() { chart && chart.dispatchAction({ type: 'restore', seriesIndex: 0 }); }
+
+function highlightInTree(name) {
+  document.querySelectorAll('.tree-item').forEach(el => {
+    if (el.textContent === name) {
+      el.classList.add('active');
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+  highlightNode(name);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>评估指标系统</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;background:#f5f7fa;height:100vh;overflow:hidden}
+
+.layout{display:flex;height:100vh;padding:16px;gap:16px}
+
+/* 左侧面板 */
+.panel-left{width:280px;background:#fff;border-radius:12px;border:1px solid #e8ecf1;display:flex;flex-direction:column;flex-shrink:0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.panel-left .hd{padding:18px 20px;font-size:14px;font-weight:700;color:#1a2233;border-bottom:1px solid #f0f2f5}
+.panel-left .bd{flex:1;overflow-y:auto;padding:8px 0}
+.panel-left .bd::-webkit-scrollbar{width:3px}
+.panel-left .bd::-webkit-scrollbar-thumb{background:#e2e5ea;border-radius:2px}
+
+.empty-tip{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:#a0a8b4;font-size:13px;gap:4px}
+
+/* 树节点 */
+.t-folder{padding:10px 20px;cursor:pointer;font-size:13px;font-weight:500;color:#374151;display:flex;align-items:center;gap:8px;user-select:none;transition:background .12s}
+.t-folder:hover{background:#f8f9fb}
+.t-folder.on{background:#eef2ff}
+.t-folder .arr{font-size:10px;color:#a0a8b4;transition:transform .2s;display:inline-block;width:14px;text-align:center}
+.t-folder .arr.open{transform:rotate(90deg)}
+.t-folder .fi{color:#f59e0b;font-size:14px}
+.t-folder .cnt{margin-left:auto;background:#f1f5f9;color:#64748b;font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px}
+.t-children{display:none}
+.t-children.show{display:block}
+.t-leaf{padding:8px 20px 8px 42px;cursor:pointer;font-size:12px;color:#64748b;display:flex;align-items:center;gap:6px;transition:all .12s}
+.t-leaf:hover{background:#f8f9fb;color:#374151}
+.t-leaf.on{background:#eef2ff;color:#4f6ef7;font-weight:500}
+.t-leaf .ld{width:4px;height:4px;border-radius:50%;background:#d1d5db;flex-shrink:0}
+.t-leaf.on .ld{background:#4f6ef7}
+
+/* 中间面板 */
+.panel-mid{flex:1;background:#fff;border-radius:12px;border:1px solid #e8ecf1;display:flex;flex-direction:column;min-width:0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.mid-hd{padding:16px 22px;border-bottom:1px solid #f0f2f5;display:flex;align-items:center;justify-content:space-between}
+.mid-hd .title{font-size:14px;font-weight:700;color:#1a2233}
+.mid-hd .tools{display:none;gap:6px}
+.mid-hd .tools.show{display:flex}
+.mid-hd .tools button{padding:5px 14px;border:1px solid #e2e5ea;border-radius:8px;background:#fff;font-size:12px;font-weight:500;cursor:pointer;color:#64748b;transition:.12s}
+.mid-hd .tools button:hover{border-color:#4f6ef7;color:#4f6ef7}
+#chart{flex:1}
+.center-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:#a0a8b4}
+.center-empty p{font-size:14px;font-weight:500}
+.center-empty .hint{font-size:12px;margin-top:4px;opacity:.6}
+
+/* 聊天抽屉 */
+.drawer-btn{position:fixed;right:16px;top:50%;transform:translateY(-50%);background:linear-gradient(135deg,#4f6ef7,#7c5cf7);color:#fff;border:none;width:44px;height:44px;border-radius:50%;cursor:pointer;font-size:18px;z-index:200;transition:all .3s;box-shadow:0 4px 14px rgba(79,110,247,.35);display:flex;align-items:center;justify-content:center}
+.drawer-btn:hover{transform:translateY(-50%) scale(1.06)}
+.drawer-btn.shift{right:376px}
+
+.drawer{position:fixed;right:-360px;top:16px;width:344px;height:calc(100vh - 32px);background:#fff;border:1px solid #e8ecf1;border-radius:12px;display:flex;flex-direction:column;transition:right .32s cubic-bezier(.4,0,.2,1);z-index:199;box-shadow:-4px 0 24px rgba(0,0,0,.06)}
+.drawer.open{right:16px}
+.drawer .d-hd{padding:18px 20px 14px;font-size:14px;font-weight:700;color:#1a2233;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f0f2f5}
+.drawer .d-hd .close{background:#f1f5f9;border:none;width:28px;height:28px;border-radius:50%;font-size:14px;cursor:pointer;color:#64748b;display:flex;align-items:center;justify-content:center;transition:.12s}
+.drawer .d-hd .close:hover{background:#e2e5ea}
+.drawer .msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.drawer .msgs::-webkit-scrollbar{width:3px}
+.drawer .msgs::-webkit-scrollbar-thumb{background:#e2e5ea;border-radius:2px}
+
+.msg{max-width:88%;padding:12px 16px;border-radius:12px;font-size:13px;line-height:1.65}
+.msg.ai{background:#f5f7fa;color:#374151;align-self:flex-start;border-bottom-left-radius:4px;border:1px solid #e8ecf1}
+.msg.me{background:linear-gradient(135deg,#4f6ef7,#7c5cf7);color:#fff;align-self:flex-end;border-bottom-right-radius:4px;box-shadow:0 4px 12px rgba(79,110,247,.25)}
+.msg .ml{font-size:10px;font-weight:600;color:#a0a8b4;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.msg.me .ml{color:rgba(255,255,255,.55)}
+
+.mcard{background:#fff;border:1px solid #e8ecf1;border-radius:10px;padding:12px 14px;margin-top:8px;cursor:pointer;transition:.15s}
+.mcard:hover{border-color:#4f6ef7;box-shadow:0 2px 8px rgba(79,110,247,.1)}
+.mcard .mn{font-size:13px;font-weight:600;color:#1a2233}
+.mcard .md{font-size:11px;color:#a0a8b4;margin-top:3px;line-height:1.5}
+.mcard .mt{display:inline-block;font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;margin-top:6px}
+.mcard .mt.core{background:#eef2ff;color:#4f6ef7}
+.mcard .mt.base{background:#ecfdf5;color:#059669}
+.mcard .mt.aux{background:#fffbeb;color:#d97706}
+
+.drawer .quick{padding:10px 16px;display:flex;gap:8px;border-top:1px solid #f0f2f5}
+.drawer .quick button{padding:7px 16px;border:1px solid #e2e5ea;border-radius:20px;background:#fff;font-size:12px;font-weight:500;cursor:pointer;color:#64748b;transition:.12s}
+.drawer .quick button:hover{border-color:#4f6ef7;color:#4f6ef7}
+.drawer .ibar{padding:12px 16px 16px;display:flex;gap:8px}
+.drawer .ibar input{flex:1;border:1px solid #e2e5ea;border-radius:22px;padding:10px 18px;font-size:13px;font-family:inherit;color:#374151;outline:none;transition:.15s}
+.drawer .ibar input::placeholder{color:#a0a8b4}
+.drawer .ibar input:focus{border-color:#4f6ef7;box-shadow:0 0 0 3px rgba(79,110,247,.08)}
+.drawer .ibar button{background:linear-gradient(135deg,#4f6ef7,#7c5cf7);color:#fff;border:none;border-radius:22px;padding:10px 22px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;transition:.15s;box-shadow:0 4px 12px rgba(79,110,247,.3)}
+.drawer .ibar button:hover{box-shadow:0 6px 16px rgba(79,110,247,.4)}
+
+.typing{display:flex;gap:5px;padding:4px 0}
+.typing i{width:6px;height:6px;border-radius:50%;background:#c7d2fe;display:inline-block;animation:b 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.15s}
+.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-6px);opacity:1}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="panel-left">
+    <div class="hd">指标层级</div>
+    <div class="bd" id="treeBox">
+      <div class="empty-tip" id="treeEmpty">
+        <div>暂无指标</div>
+        <div style="font-size:11px;opacity:.6">通过助手获取推荐</div>
+      </div>
+    </div>
+  </div>
+  <div class="panel-mid">
+    <div class="mid-hd">
+      <span class="title">指标树图</span>
+      <div class="tools" id="tools">
+        <button onclick="doExpand()">展开</button>
+        <button onclick="doCollapse()">折叠</button>
+        <button onclick="doReset()">重置</button>
+      </div>
+    </div>
+    <div id="chart">
+      <div class="center-empty" id="chartEmpty">
+        <p>等待指标数据加载</p>
+        <div class="hint">通过助手对话获取推荐后自动渲染</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button class="drawer-btn" id="drawerBtn" onclick="toggleDrawer()">💬</button>
+<div class="drawer" id="drawer">
+  <div class="d-hd">
+    <span>指标助手</span>
+    <button class="close" onclick="toggleDrawer()">✕</button>
+  </div>
+  <div class="msgs" id="msgBox">
+    <div class="msg ai">
+      <div class="ml">助手</div>
+      您好！我是评估指标助手。<br><br>
+      · <b>指标推荐</b> — 告诉我您的场景，推荐合适的评估指标<br>
+      · <b>指标分析</b> — 对已有指标进行对比和深入分析<br><br>
+      请直接输入问题或点击下方标签开始。
+    </div>
+  </div>
+  <div class="quick">
+    <button onclick="quick('推荐代码生成任务的评估指标')">指标推荐</button>
+    <button onclick="quick('我需要评估对话质量')">指标分析</button>
+  </div>
+  <div class="ibar">
+    <input id="uin" placeholder="描述评估场景..." onkeydown="if(event.key==='Enter')send()">
+    <button onclick="send()">发送</button>
+  </div>
+</div>
+
+<script>
+const POOL = {
+  '代码生成': [
+    {cat:'正确性指标',items:[
+      {n:'Pass@k',d:'生成代码通过单元测试的比例',t:'核心'},
+      {n:'编译成功率',d:'代码成功编译的比例',t:'基础'},
+      {n:'功能正确性',d:'是否实现了预期功能',t:'核心'},
+    ]},
+    {cat:'代码质量指标',items:[
+      {n:'CodeBLEU',d:'代码与参考代码的语义相似度',t:'核心'},
+      {n:'代码复杂度',d:'圈复杂度/认知复杂度',t:'辅助'},
+      {n:'重复率',d:'生成代码中的重复片段比例',t:'辅助'},
+    ]},
+    {cat:'效率指标',items:[
+      {n:'生成耗时',d:'代码生成的平均时间',t:'基础'},
+      {n:'Token 消耗',d:'生成代码的 token 用量',t:'基础'},
+    ]},
+  ],
+  '对话质量': [
+    {cat:'语言质量指标',items:[
+      {n:'连贯性',d:'回复与上下文的逻辑一致性',t:'核心'},
+      {n:'流畅度',d:'语言表达的自然流畅程度',t:'核心'},
+      {n:'信息量',d:'回复的信息密度和价值',t:'核心'},
+    ]},
+    {cat:'安全性指标',items:[
+      {n:'有害内容率',d:'生成有害/不当内容的比例',t:'核心'},
+      {n:'幻觉率',d:'生成虚假或不准确信息的比例',t:'核心'},
+    ]},
+    {cat:'用户体验指标',items:[
+      {n:'人格一致性',d:'多轮对话中角色设定的一致性',t:'辅助'},
+      {n:'任务完成度',d:'是否有效解决了用户问题',t:'核心'},
+      {n:'多轮对话留存',d:'用户持续对话的意愿',t:'辅助'},
+    ]},
+  ],
+  '文本摘要': [
+    {cat:'忠实度指标',items:[
+      {n:'ROUGE-L',d:'摘要与参考摘要的最长公共子序列',t:'核心'},
+      {n:'BERTScore',d:'基于 BERT 的语义相似度',t:'核心'},
+      {n:'幻觉率',d:'摘要中包含原文未提及信息的比例',t:'核心'},
+    ]},
+    {cat:'覆盖度指标',items:[
+      {n:'覆盖率',d:'原文关键信息被保留的比例',t:'核心'},
+      {n:'压缩比',d:'摘要长度/原文长度',t:'基础'},
+    ]},
+    {cat:'可读性指标',items:[
+      {n:'流畅度',d:'摘要语言的自然流畅程度',t:'辅助'},
+      {n:'连贯性',d:'摘要内部的逻辑连贯性',t:'辅助'},
+    ]},
+  ],
+  '分类任务': [
+    {cat:'基础指标',items:[
+      {n:'准确率',d:'正确预测数/总样本数',t:'核心'},
+      {n:'精确率',d:'真正例/(真正例+假正例)',t:'核心'},
+      {n:'召回率',d:'真正例/(真正例+假反例)',t:'核心'},
+      {n:'F1 Score',d:'精确率和召回率的调和平均',t:'核心'},
+    ]},
+    {cat:'高级指标',items:[
+      {n:'AUC-ROC',d:'ROC 曲线下面积',t:'辅助'},
+      {n:'混淆矩阵',d:'各类别预测结果分布',t:'基础'},
+      {n:'Kappa 系数',d:'排除随机一致性后的准确度',t:'辅助'},
+    ]},
+  ],
+};
+
+let myChart=null,drawerOpen=false;
+
+function toggleDrawer(){
+  drawerOpen=!drawerOpen;
+  document.getElementById('drawer').classList.toggle('open',drawerOpen);
+  const b=document.getElementById('drawerBtn');
+  b.classList.toggle('shift',drawerOpen);
+  b.textContent=drawerOpen?'✕':'💬';
+}
+
+function pushMsg(html,who){
+  const box=document.getElementById('msgBox');
+  const d=document.createElement('div');
+  d.className='msg '+(who==='me'?'me':'ai');
+  d.innerHTML=(who==='me'?'<div class="ml">我</div>':'<div class="ml">助手</div>')+html;
+  box.appendChild(d);
+  box.scrollTop=box.scrollHeight;
+}
+
+function send(){
+  const inp=document.getElementById('uin');
+  const txt=inp.value.trim();
+  if(!txt)return;
+  pushMsg(txt,'me');
+  inp.value='';
+  const key=matchKey(txt);
+  const box=document.getElementById('msgBox');
+  const ty=document.createElement('div');
+  ty.className='msg ai';ty.id='_ty';
+  ty.innerHTML='<div class="ml">助手</div><div class="typing"><i></i><i></i><i></i></div>';
+  box.appendChild(ty);box.scrollTop=box.scrollHeight;
+  setTimeout(()=>{
+    ty.remove();
+    if(key){pushMsg(buildReply(key),'ai');loadTree(POOL[key]);loadChart(POOL[key]);}
+    else{pushMsg('目前支持：代码生成、对话质量、文本摘要、分类任务。','ai');}
+  },600);
+}
+
+function quick(t){document.getElementById('uin').value=t;send();}
+
+function matchKey(t){
+  if(/代码|生成|code/i.test(t))return'代码生成';
+  if(/对话|质量|chat/i.test(t))return'对话质量';
+  if(/摘要|summar/i.test(t))return'文本摘要';
+  if(/分类|classif/i.test(t))return'分类任务';
+  return null;
+}
+
+function buildReply(key){
+  const d=POOL[key];let total=0;
+  let h=`<b style="color:#4f6ef7">「${key}」</b> 推荐指标体系：`;
+  d.forEach(c=>{
+    total+=c.items.length;
+    h+=`<br><br><b style="color:#374151;font-size:12px;">${c.cat}</b>`;
+    c.items.forEach(m=>{
+      const tc=m.t==='核心'?'core':m.t==='基础'?'base':'aux';
+      h+=`<div class="mcard" onclick="tapCard('${m.n}')"><div class="mn">${m.n}</div><div class="md">${m.d}</div><span class="mt ${tc}">${m.t}</span></div>`;
+    });
+  });
+  h+=`<br><span style="font-size:11px;color:#a0a8b4;">共 ${total} 项，已同步至指标树与拓扑图</span>`;
+  return h;
+}
+
+function tapCard(name){
+  document.querySelectorAll('.t-leaf').forEach(el=>{
+    if(el.textContent===name){el.classList.add('on');el.scrollIntoView({behavior:'smooth',block:'center'});}
+  });
+  if(myChart){myChart.dispatchAction({type:'highlight',seriesIndex:0,name});setTimeout(()=>myChart.dispatchAction({type:'downplay',seriesIndex:0,name}),2000);}
+}
+
+// ========== 左侧树 ==========
+function loadTree(data){
+  document.getElementById('treeEmpty').style.display='none';
+  const box=document.getElementById('treeBox');
+  box.innerHTML='';
+  data.forEach((cat,ci)=>{
+    const cnt=cat.items.length;
+    const f=document.createElement('div');
+    f.className='t-folder';
+    f.innerHTML=`<span class="arr">▶</span><span class="fi">📁</span>${cat.cat}<span class="cnt">${cnt}</span>`;
+    f.onclick=()=>{f.querySelector('.arr').classList.toggle('open');ch.classList.toggle('show');};
+    box.appendChild(f);
+    const ch=document.createElement('div');
+    ch.className='t-children';
+    cat.items.forEach(m=>{
+      const leaf=document.createElement('div');
+      leaf.className='t-leaf';
+      leaf.innerHTML=`<span class="ld"></span>${m.n}`;
+      leaf.title=m.d;
+      leaf.onclick=()=>{
+        document.querySelectorAll('.t-leaf.on').forEach(x=>x.classList.remove('on'));
+        leaf.classList.add('on');
+        tapCard(m.n);
+        if(!drawerOpen)toggleDrawer();
+        document.getElementById('uin').value=`帮我解释「${m.n}」`;
+        send();
+      };
+      ch.appendChild(leaf);
+    });
+    box.appendChild(ch);
+  });
+  // 自动展开第一个
+  const first=box.querySelector('.t-children');
+  if(first){first.classList.add('show');box.querySelector('.t-folder .arr').classList.add('open');}
+}
+
+// ========== ECharts 组织架构风格 ==========
+function loadChart(data){
+  var container=document.getElementById('chart');
+  document.getElementById('chartEmpty').style.display='none';
+  document.getElementById('tools').classList.add('show');
+  if(!myChart){myChart=echarts.init(container);window.addEventListener('resize',()=>myChart&&myChart.resize());}
+
+  // 每个分类一个颜色（参照截图：用户=橙，其他=青蓝）
+  const catColors=['#4f6ef7','#f59e0b','#0ea5e9','#8b5cf6','#ec4899','#10b981'];
+  const rootColor='#1a365d';
+  const leafBg='#0ea5e9';
+
+  const treeData={
+    name:'评估指标',
+    symbol:'roundRect',symbolSize:[110,38],
+    label:{position:'inside',fontSize:13,fontWeight:700,color:'#fff',formatter:'{b}'},
+    itemStyle:{color:rootColor,borderRadius:6},
+    children:data.map((c,ci)=>{
+      const cc=catColors[ci%catColors.length];
+      return{
+        name:c.cat,
+        symbol:'roundRect',symbolSize:[90,32],
+        label:{position:'inside',fontSize:11,fontWeight:600,color:'#fff',formatter:'{b}'},
+        itemStyle:{color:cc,borderRadius:5},
+        children:c.items.map(m=>({
+          name:m.n,value:m.d,
+          symbol:'roundRect',symbolSize:[22,68],
+          label:{position:'inside',fontSize:9,fontWeight:500,color:'#fff',rotate:-90,formatter:'{b}'},
+          itemStyle:{color:leafBg,borderRadius:4},
+        }))
+      };
+    })
+  };
+
+  myChart.setOption({
+    backgroundColor:'transparent',
+    tooltip:{
+      trigger:'item',confine:true,
+      backgroundColor:'#fff',borderColor:'#e8ecf1',
+      textStyle:{color:'#1a2233',fontSize:12},
+      extraCssText:'box-shadow:0 4px 16px rgba(0,0,0,.08);border-radius:8px;',
+      formatter:p=>p.data.value
+        ?`<b style="color:#1a365d">${p.name}</b><br/><span style="color:#64748b;font-size:11px;">${p.data.value}</span>`
+        :`<b style="color:#1a365d">${p.name}</b>`
+    },
+    series:[{
+      type:'tree',data:[treeData],
+      top:'8%',left:'10%',bottom:'12%',right:'10%',
+      orient:'TB',
+      edgeShape:'polyline',
+      edgeForkPosition:'50%',
+      layout:'orthogonal',
+      roam:true,
+      lineStyle:{color:'#94a3b8',width:2,curveness:.4},
+      emphasis:{focus:'ancestor',itemStyle:{shadowBlur:8,shadowColor:'rgba(26,54,93,.2)'}},
+      expandAndCollapse:true,
+      animationDuration:350,animationDurationUpdate:350,
+    }]
+  },true);
+}
+
+function doExpand(){myChart&&myChart.dispatchAction({type:'expandAll',seriesIndex:0});}
+function doCollapse(){myChart&&myChart.dispatchAction({type:'collapseAll',seriesIndex:0});}
+function doReset(){myChart&&myChart.dispatchAction({type:'restore',seriesIndex:0});}
+</script>
+</body>
+</html>

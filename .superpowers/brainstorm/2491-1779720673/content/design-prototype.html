@@ -1,0 +1,75 @@
+<h2>评估指标体系页面 — 设计原型</h2>
+<p class="subtitle">Vue 3 + Vite | 左 20% 右 80% 布局 | 可展开折叠树 | ECharts 多布局切换</p>
+
+<div class="mockup">
+  <div class="mockup-header">页面原型预览</div>
+  <div class="mockup-body" style="background:white;border-radius:0 0 6px 6px">
+    <!-- 顶部栏 -->
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #e8e8e8;background:#fafbfc">
+      <div style="font-weight:600;font-size:16px;color:#333">评估指标体系</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div style="display:flex;gap:6px">
+          <button style="padding:4px 12px;border:1px solid #d9d9d9;border-radius:4px;background:white;font-size:12px;cursor:pointer">新增</button>
+          <button style="padding:4px 12px;border:1px solid #d9d9d9;border-radius:4px;background:white;font-size:12px;cursor:pointer">编辑</button>
+          <button style="padding:4px 12px;border:1px solid #d9d9d9;border-radius:4px;background:white;font-size:12px;cursor:pointer">删除</button>
+        </div>
+        <div style="width:1px;height:20px;background:#e8e8e8"></div>
+        <input style="padding:4px 10px;border:1px solid #d9d9d9;border-radius:4px;font-size:12px;width:160px" placeholder="搜索指标...">
+      </div>
+    </div>
+    <!-- 主体区域 -->
+    <div style="display:flex;height:420px">
+      <!-- 左侧：指标树 20% -->
+      <div style="width:20%;border-right:1px solid #e8e8e8;padding:12px;overflow:auto;background:#fafbfc">
+        <div style="font-size:13px;color:#333;line-height:2">
+          <div><span style="cursor:pointer;color:#1890ff">▾</span> <span style="font-weight:500">综合评估体系</span></div>
+          <div style="padding-left:20px"><span style="cursor:pointer;color:#1890ff">▸</span> 财务指标</div>
+          <div style="padding-left:20px"><span style="cursor:pointer;color:#1890ff">▾</span> 运营指标</div>
+          <div style="padding-left:40px">├─ 存货周转率</div>
+          <div style="padding-left:40px">├─ 应收账款周转天数</div>
+          <div style="padding-left:40px">└─ 总资产周转率</div>
+          <div style="padding-left:20px"><span style="cursor:pointer;color:#1890ff">▸</span> 安全指标</div>
+          <div style="padding-left:20px"><span style="cursor:pointer;color:#1890ff">▸</span> 成长指标</div>
+        </div>
+      </div>
+      <!-- 右侧：ECharts 树形图 80% -->
+      <div style="width:80%;padding:12px;display:flex;flex-direction:column">
+        <!-- 布局切换工具栏 -->
+        <div style="display:flex;gap:4px;margin-bottom:12px">
+          <button style="padding:3px 10px;border:1px solid #1890ff;border-radius:3px;background:#1890ff;color:white;font-size:11px">横向</button>
+          <button style="padding:3px 10px;border:1px solid #d9d9d9;border-radius:3px;background:white;font-size:11px">纵向</button>
+          <button style="padding:3px 10px;border:1px solid #d9d9d9;border-radius:3px;background:white;font-size:11px">径向</button>
+        </div>
+        <!-- ECharts 树形图区域 -->
+        <div style="flex:1;border:1px solid #f0f0f0;border-radius:4px;background:#fafbfc;display:flex;align-items:center;justify-content:center">
+          <svg width="280" height="240" viewBox="0 0 280 240">
+            <!-- 根节点 -->
+            <rect x="110" y="10" width="60" height="24" rx="4" fill="#1890ff" stroke="#1890ff"/>
+            <text x="140" y="26" text-anchor="middle" fill="white" font-size="10">综合评估</text>
+            <!-- 连线 -->
+            <line x1="140" y1="34" x2="60" y2="70" stroke="#d9d9d9" stroke-width="1"/>
+            <line x1="140" y1="34" x2="140" y2="70" stroke="#d9d9d9" stroke-width="1"/>
+            <line x1="140" y1="34" x2="220" y2="70" stroke="#d9d9d9" stroke-width="1"/>
+            <!-- 一级节点 -->
+            <rect x="30" y="70" width="60" height="22" rx="4" fill="#e6f7ff" stroke="#91d5ff"/>
+            <text x="60" y="85" text-anchor="middle" fill="#333" font-size="9">财务指标</text>
+            <rect x="110" y="70" width="60" height="22" rx="4" fill="#e6f7ff" stroke="#91d5ff"/>
+            <text x="140" y="85" text-anchor="middle" fill="#333" font-size="9">运营指标</text>
+            <rect x="190" y="70" width="60" height="22" rx="4" fill="#e6f7ff" stroke="#91d5ff"/>
+            <text x="220" y="85" text-anchor="middle" fill="#333" font-size="9">安全指标</text>
+            <!-- 运营指标子节点 -->
+            <line x1="140" y1="92" x2="80" y2="130" stroke="#d9d9d9" stroke-width="1"/>
+            <line x1="140" y1="92" x2="140" y2="130" stroke="#d9d9d9" stroke-width="1"/>
+            <line x1="140" y1="92" x2="200" y2="130" stroke="#d9d9d9" stroke-width="1"/>
+            <rect x="50" y="130" width="60" height="20" rx="3" fill="#f6ffed" stroke="#b7eb8f"/>
+            <text x="80" y="144" text-anchor="middle" fill="#333" font-size="8">存货周转率</text>
+            <rect x="110" y="130" width="60" height="20" rx="3" fill="#f6ffed" stroke="#b7eb8f"/>
+            <text x="140" y="144" text-anchor="middle" fill="#333" font-size="8">应收周转天数</text>
+            <rect x="170" y="130" width="60" height="20" rx="3" fill="#f6ffed" stroke="#b7eb8f"/>
+            <text x="200" y="144" text-anchor="middle" fill="#333" font-size="8">总资产周转率</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
